@@ -9,30 +9,30 @@ export function CategoriesGrid() {
 
   return (
     <section id="categories" className="page-shell py-12 sm:py-16">
-      <Reveal className="mb-8">
-        <div className="max-w-3xl">
+      <Reveal className="mb-8 flex items-end justify-between gap-4">
+        <div className="min-w-0 max-w-3xl flex-1">
           <h2 className="text-section font-medium leading-tight tracking-[-0.04em] text-neutral-950">
             <FadeText>Discover Our <span className="brand-gradient-text">Categories</span></FadeText>
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
             <FadeText>Find the Right Local Professional for your day.</FadeText>
           </p>
-          <motion.a
-            href="#categories-grid"
-            whileHover={{ x: 4, color: 'var(--color-brand-800)' }}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-700"
-          >
-            <FadeText>Explore More</FadeText>
-            <FaArrowRight aria-hidden="true" />
-          </motion.a>
         </div>
+        <motion.a
+          href="/discover"
+          whileHover={{ x: 4, color: 'var(--color-brand-800)' }}
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-brand-700"
+        >
+          <FadeText>Explore More</FadeText>
+          <FaArrowRight aria-hidden="true" />
+        </motion.a>
       </Reveal>
 
       <div id="categories-grid" className="grid gap-4 sm:grid-cols-3 lg:gap-5">
         {categories.map((category, index) => (
           <Reveal key={category.id} delay={index * 0.08}>
             <motion.a
-              href="#how-it-works"
+              href="/discover"
               whileHover={{ y: -5 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
               className="group block"

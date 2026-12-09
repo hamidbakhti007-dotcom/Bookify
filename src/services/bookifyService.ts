@@ -4,6 +4,7 @@ import type {
   CustomerReview,
   FrequentlyAskedQuestion,
   PlatformMetric,
+  ProfessionalListing,
   ServiceCategory,
 } from '../types/bookify'
 
@@ -25,6 +26,39 @@ const categories: readonly ServiceCategory[] = [
     name: 'Dentist',
     description: 'Book a visit with a local dental professional in minutes.',
     image: '/images/Secondary_dental.webp',
+  },
+]
+
+const professionals: readonly ProfessionalListing[] = [
+  {
+    id: 'omar-said',
+    name: 'Omar Said',
+    businessName: 'BrightDental',
+    phone: '0554280470',
+    address: '11 Rue Merzouki, Rue Abdelkrim Seghir, El Biar, Algiers',
+    rating: 5,
+    categoryId: 'dentist',
+    image: '/images/Support_agent.webp',
+  },
+  {
+    id: 'walid-bensaid',
+    name: 'Walid Bensaid',
+    businessName: 'Studio Barber',
+    phone: '0550123489',
+    address: '24 Rue Larbi Ben M’hidi, Oran',
+    rating: 4.9,
+    categoryId: 'barber',
+    image: '/images/big_barber.webp',
+  },
+  {
+    id: 'yasmine-cherif',
+    name: 'Yasmine Cherif',
+    businessName: 'Atlas Learning',
+    phone: '0561782345',
+    address: 'Cité 1200 Logements, Blida',
+    rating: 5,
+    categoryId: 'teacher',
+    image: '/images/Teacher.webp',
   },
 ]
 
@@ -110,6 +144,7 @@ const faqs: readonly FrequentlyAskedQuestion[] = [
 
 export const bookifyService: BookifyService = {
   listCategories: () => categories,
+  listProfessionals: () => professionals,
   listMetrics: () => metrics,
   listReviews: () => reviews,
   listBookingSteps: () => bookingSteps,

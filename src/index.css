@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
 @theme {
   --color-brand-50: #edf8ff;
   --color-brand-100: #d6efff;
@@ -92,12 +96,7 @@
   font-optical-sizing: auto;
 }
 
-html {
-  min-width: 320px;
-}
-
 body {
-  min-width: 320px;
   margin: 0;
   overflow-x: clip;
   font-family: var(--font-sans);
@@ -283,7 +282,7 @@ input:focus-visible {
 }
 
 .footer-wordmark {
-  background: linear-gradient(180deg, var(--color-brand-600) 48%, var(--color-brand-50) 100%);
+  background: linear-gradient(180deg, var(--color-brand-600) 48%, var(--color-brand-200) 100%);
   background-clip: text;
   color: transparent;
   -webkit-background-clip: text;

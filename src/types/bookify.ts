@@ -7,6 +7,17 @@ export interface ServiceCategory {
   image: string
 }
 
+export interface ProfessionalListing {
+  id: string
+  name: string
+  businessName: string
+  phone: string
+  address: string
+  rating: number
+  categoryId: CategoryId
+  image: string
+}
+
 export interface PlatformMetric {
   value: number
   suffix: '+' | ''
@@ -32,6 +43,7 @@ export interface FrequentlyAskedQuestion {
 
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
+  listProfessionals(): readonly ProfessionalListing[]
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]

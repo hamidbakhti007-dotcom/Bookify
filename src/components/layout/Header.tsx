@@ -1,17 +1,53 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FaBars, FaXmark } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import type { MouseEvent } from 'react'
 import { FadeText } from '../FadeText'
 
 const links = [
-  { label: 'About Us', href: '#about' },
-  { label: 'Categories', href: '#categories' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'FAQs', href: '#faqs' },
+  { label: 'About Us', section: 'about' },
+  { label: 'Categories', section: 'categories' },
+  { label: 'How It Works', section: 'how-it-works' },
+  { label: 'FAQs', section: 'faqs' },
 ]
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (location.pathname !== '/' || !location.hash) return
+
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({
+      behavior: 'instant',
+      block: 'start',
+    })
+  }, [location.hash, location.pathname])
+
+  const handleSectionClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    section: string,
+  ) => {
+    setMenuOpen(false)
+
+    if (
+      location.pathname === '/' ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+
+    event.preventDefault()
+    navigate({ pathname: '/', hash: `#${section}` })
+  }
+
+  const sectionHref = (section: string) =>
+    location.pathname === '/' ? `#${section}` : `/#${section}`
 
   return (
     <header className="absolute inset-x-0 top-0 z-30">
@@ -30,8 +66,9 @@ export function Header() {
         <div className="hidden items-center gap-3 sm:flex md:gap-5 lg:gap-8">
           {links.map((link) => (
             <motion.a
-              key={link.href}
-              href={link.href}
+              key={link.section}
+              href={sectionHref(link.section)}
+              onClick={(event) => handleSectionClick(event, link.section)}
               whileHover={{ color: 'var(--color-brand-700)' }}
               className="text-sm font-medium text-neutral-700"
             >
@@ -87,11 +124,11 @@ export function Header() {
             <div className="flex flex-col gap-4">
               {links.map((link) => (
                 <motion.a
-                  key={link.href}
-                  href={link.href}
+                  key={link.section}
+                  href={sectionHref(link.section)}
+                  onClick={(event) => handleSectionClick(event, link.section)}
                   whileHover={{ color: 'var(--color-brand-700)' }}
                   className="font-medium text-neutral-800"
-                  onClick={() => setMenuOpen(false)}
                 >
                   <FadeText>{link.label}</FadeText>
                 </motion.a>

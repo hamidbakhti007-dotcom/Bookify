@@ -48,8 +48,8 @@ export function HeroSection() {
             <FadeText delay={0.05}>First Time in <span className="brand-gradient-text">Algeria</span></FadeText>
           </Reveal>
           <motion.h1
-            initial={reduceMotion ? false : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
-            animate={{ opacity: 1, clipPath: 'inset(0 0 0 0)' }}
+            initial={reduceMotion ? false : { opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.92, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-2xl text-display font-semibold leading-[1.07] tracking-[-0.055em] text-neutral-950"
           >
@@ -64,7 +64,7 @@ export function HeroSection() {
           </Reveal>
           <Reveal delay={0.2}>
             <motion.a
-              href="#categories"
+              href="/discover"
               whileHover={{ scale: 1.035 }}
               whileTap={{ scale: 0.98 }}
               className="brand-gradient mt-7 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-200"
@@ -92,17 +92,17 @@ export function HeroSection() {
           </div>
         </div>
 
-        <Reveal delay={0.12}>
+        <Reveal delay={0.12} className="lg:pl-6">
           <div className="hero-collage" role="group" aria-label="Bookify professionals and customers">
             <div className="hero-photo hero-photo-main">
-              <img src="/images/big_barber.webp" alt="A barber welcoming a client for a haircut" />
+              <img src="/images/big_barber.webp" loading="eager" fetchPriority="high" alt="A barber welcoming a client for a haircut" />
             </div>
             <motion.div
               className="hero-photo hero-photo-top"
               animate={reduceMotion ? false : { y: [0, -9, 0] }}
               transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
             >
-              <img src="/images/Primary_dentist.webp" alt="A dentist caring for a patient" />
+              <img src="/images/Primary_dentist.webp" loading="eager" fetchPriority="high" alt="A dentist caring for a patient" />
             </motion.div>
             <motion.div
               className="hero-photo hero-photo-bottom"

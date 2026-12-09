@@ -1,12 +1,14 @@
-import { CategoriesGrid } from './components/CategoriesGrid'
-import { FaqSection } from './components/FaqSection'
-import { HeroSection } from './components/HeroSection'
-import { HowItWorks } from './components/HowItWorks'
-import { Footer } from './components/layout/Footer'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Header } from './components/layout/Header'
+import { Footer } from './components/layout/Footer'
+import { HeroSection } from './components/HeroSection'
 import { SearchAndReviewsSection } from './components/SearchAndReviewsSection'
+import { CategoriesGrid } from './components/CategoriesGrid'
+import { HowItWorks } from './components/HowItWorks'
+import { FaqSection } from './components/FaqSection'
+import { DiscoveryPage } from './pages/DiscoveryPage'
 
-function App() {
+function HomePage() {
   return (
     <>
       <Header />
@@ -22,4 +24,14 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/discover" element={<DiscoveryPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
