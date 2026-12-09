@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { FaCheck, FaChalkboardUser, FaMagnifyingGlass, FaStar, FaTooth, FaScissors } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
+import { AnimatePresence, motion } from 'motion/react'
 import { bookifyService } from '../services/bookifyService'
 import type { CategoryId, ServiceCategory } from '../types/bookify'
 import { Reveal } from './Reveal'
@@ -82,32 +83,38 @@ export function SearchAndReviewsSection() {
               >
                 <FaMagnifyingGlass aria-hidden="true" />
               </button>
-              {dropdownOpen && (
-                <div
-                  id="service-category-options"
-                  role="listbox"
-                  aria-label="Available service categories"
-                  className="search-dropdown absolute left-0 right-0 top-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-xl border border-neutral-200 bg-white p-2"
-                >
-                  {searchCategories.map((category) => {
-                    const Icon = categoryIcons[category.id]
-                    return (
-                      <button
-                        key={category.id}
-                        type="button"
-                        role="option"
-                        aria-selected={search === category.name}
-                        className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-neutral-800 transition-colors hover:bg-brand-50"
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => chooseCategory(category.name)}
-                      >
-                        <Icon aria-hidden="true" className="text-brand-600" />
-                        {category.name === 'Teacher' ? 'Teacher / Private Tutor' : category.name}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
+              <AnimatePresence>
+                {dropdownOpen && (
+                  <motion.div
+                    id="service-category-options"
+                    role="listbox"
+                    aria-label="Available service categories"
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                    className="search-dropdown absolute left-0 right-0 top-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-xl border border-neutral-200 bg-white p-2"
+                  >
+                    {searchCategories.map((category) => {
+                      const Icon = categoryIcons[category.id]
+                      return (
+                        <button
+                          key={category.id}
+                          type="button"
+                          role="option"
+                          aria-selected={search === category.name}
+                          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-neutral-800 transition-colors hover:bg-brand-50"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => chooseCategory(category.name)}
+                        >
+                          <Icon aria-hidden="true" className="text-brand-600" />
+                          {category.name === 'Teacher' ? 'Teacher / Private Tutor' : category.name}
+                        </button>
+                      )
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </form>
           </Reveal>
 
