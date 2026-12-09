@@ -134,6 +134,16 @@ input:focus-visible {
   background: var(--color-neutral-50);
 }
 
+.booking-backdrop {
+  background:
+    radial-gradient(
+      ellipse 72% 58% at 50% 42%,
+      color-mix(in srgb, var(--color-brand-200) 52%, transparent),
+      transparent 72%
+    ),
+    var(--color-neutral-50);
+}
+
 .hero-collage {
   min-height: 31rem;
   position: relative;

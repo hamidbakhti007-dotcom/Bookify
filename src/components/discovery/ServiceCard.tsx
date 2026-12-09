@@ -1,14 +1,17 @@
 import { motion } from 'motion/react'
-import { FaCircleCheck, FaRegClock } from 'react-icons/fa6'
+import { FaRegClock } from 'react-icons/fa6'
 import type { ProviderServiceItem } from '../../types/bookify'
+import { usePageTransition } from '../layout/pageTransitionContext'
 
 interface ServiceCardProps {
+  providerId: string
   service: ProviderServiceItem
-  booked: boolean
-  onBook: () => void
 }
 
-export function ServiceCard({ service, booked, onBook }: ServiceCardProps) {
+export function ServiceCard({ providerId, service }: ServiceCardProps) {
+  const { handleLinkClick } = usePageTransition()
+  const bookingPath = `/book/${providerId}/${service.id}`
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 8 }}
@@ -30,22 +33,15 @@ export function ServiceCard({ service, booked, onBook }: ServiceCardProps) {
         <span>{service.durationMinutes} Min</span>
       </p>
 
-      <motion.button
-        type="button"
-        onClick={onBook}
+      <motion.a
+        href={bookingPath}
+        onClick={(event) => handleLinkClick(event, bookingPath)}
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.99 }}
         className="brand-gradient mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm"
       >
-        {booked ? (
-          <>
-            <FaCircleCheck aria-hidden="true" className="size-4" />
-            <span>Appointment Requested</span>
-          </>
-        ) : (
-          <span>Book An Appointment.</span>
-        )}
-      </motion.button>
+        Book An Appointment.
+      </motion.a>
     </motion.article>
   )
 }

@@ -9,6 +9,7 @@ import { HowItWorks } from './components/HowItWorks'
 import { FaqSection } from './components/FaqSection'
 import { DiscoveryPage } from './pages/DiscoveryPage'
 import { ProviderProfilePage } from './pages/ProviderProfilePage'
+import { BookingPage } from './pages/BookingPage'
 
 function HomePage() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/discover" element={<DiscoveryPage />} />
             <Route path="/providers/:providerId" element={<ProviderProfilePage />} />
+            <Route path="/book/:providerId/:serviceId?" element={<BookingPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PageTransitionShell>

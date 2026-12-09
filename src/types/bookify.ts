@@ -53,10 +53,16 @@ export interface FrequentlyAskedQuestion {
   answer: string
 }
 
+export interface TimeSlotOption {
+  time: string
+  available: boolean
+}
+
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
   listProfessionals(): readonly ProfessionalListing[]
   getProfessionalById(id: string): ProfessionalListing | undefined
+  listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOption[]
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]

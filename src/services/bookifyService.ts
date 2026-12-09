@@ -6,6 +6,7 @@ import type {
   PlatformMetric,
   ProfessionalListing,
   ServiceCategory,
+  TimeSlotOption,
 } from '../types/bookify'
 
 const categories: readonly ServiceCategory[] = [
@@ -262,10 +263,40 @@ const faqs: readonly FrequentlyAskedQuestion[] = [
   },
 ]
 
+const defaultTimeSlots = [
+  '09:00 AM',
+  '10:30 AM',
+  '11:30 AM',
+  '01:00 PM',
+  '02:30 PM',
+  '04:00 PM',
+] as const
+
+const alternateTimeSlots = [
+  '09:30 AM',
+  '10:30 AM',
+  '12:00 PM',
+  '01:30 PM',
+  '03:00 PM',
+  '04:30 PM',
+] as const
+
+function listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOption[] {
+  const seed = [...`${providerId}:${dateIso}`].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+  const slots = seed % 2 === 0 ? defaultTimeSlots : alternateTimeSlots
+  const unavailableIndex = seed % 5 === 0 ? (seed % slots.length) : -1
+
+  return slots.map((time, index) => ({
+    time,
+    available: index !== unavailableIndex,
+  }))
+}
+
 export const bookifyService: BookifyService = {
   listCategories: () => categories,
   listProfessionals: () => professionals,
   getProfessionalById: (id) => professionals.find((professional) => professional.id === id),
+  listTimeSlots,
   listMetrics: () => metrics,
   listReviews: () => reviews,
   listBookingSteps: () => bookingSteps,

@@ -16,7 +16,6 @@ export function ProviderProfilePage() {
   const { providerId } = useParams<{ providerId: string }>()
   const { handleLinkClick } = usePageTransition()
   const [currentPage, setCurrentPage] = useState(1)
-  const [bookedServiceId, setBookedServiceId] = useState<string | null>(null)
 
   const provider = providerId ? bookifyService.getProfessionalById(providerId) : undefined
 
@@ -162,13 +161,8 @@ export function ProviderProfilePage() {
               {pageServices.map((service) => (
                 <ServiceCard
                   key={service.id}
+                  providerId={provider.id}
                   service={service}
-                  booked={bookedServiceId === service.id}
-                  onBook={() =>
-                    setBookedServiceId((current) =>
-                      current === service.id ? null : service.id,
-                    )
-                  }
                 />
               ))}
             </motion.div>
