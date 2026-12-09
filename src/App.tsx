@@ -8,6 +8,7 @@ import { CategoriesGrid } from './components/CategoriesGrid'
 import { HowItWorks } from './components/HowItWorks'
 import { FaqSection } from './components/FaqSection'
 import { DiscoveryPage } from './pages/DiscoveryPage'
+import { ProviderProfilePage } from './pages/ProviderProfilePage'
 
 function HomePage() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/discover" element={<DiscoveryPage />} />
+            <Route path="/providers/:providerId" element={<ProviderProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PageTransitionShell>

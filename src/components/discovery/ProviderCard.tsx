@@ -2,12 +2,8 @@ import { motion } from 'motion/react'
 import { FaArrowRight, FaBookOpen, FaScissors, FaStar, FaTooth } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
 import type { CategoryId, ProfessionalListing } from '../../types/bookify'
-
-const categoryLabels: Record<CategoryId, string> = {
-  barber: 'Barber',
-  dentist: 'Dentist',
-  teacher: 'Teacher',
-}
+import { usePageTransition } from '../layout/pageTransitionContext'
+import { categoryLabels } from './categoryMeta'
 
 const categoryIcons: Record<CategoryId, IconType> = {
   barber: FaScissors,
@@ -21,6 +17,8 @@ interface ProviderCardProps {
 
 export function ProviderCard({ provider }: ProviderCardProps) {
   const CategoryIcon = categoryIcons[provider.categoryId]
+  const { handleLinkClick } = usePageTransition()
+  const profilePath = `/providers/${provider.id}`
 
   return (
     <motion.article
@@ -70,9 +68,9 @@ export function ProviderCard({ provider }: ProviderCardProps) {
           {categoryLabels[provider.categoryId]}
         </span>
         <a
-          href="#"
+          href={profilePath}
           aria-label={`See profile for ${provider.name}`}
-          onClick={(event) => event.preventDefault()}
+          onClick={(event) => handleLinkClick(event, profilePath)}
           className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-800 hover:bg-brand-100 focus-visible:outline"
         >
           See Profile

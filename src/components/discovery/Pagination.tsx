@@ -5,16 +5,22 @@ interface PaginationProps {
   currentPage: number
   totalPages: number
   onPageChange: (page: number) => void
+  ariaLabel?: string
 }
 
 const pageButtonClass =
   'grid size-10 place-items-center rounded-full border border-brand-200 text-brand-800 focus-visible:outline sm:size-12'
 
-export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
+export function Pagination({
+  currentPage,
+  totalPages,
+  onPageChange,
+  ariaLabel = 'Provider results pages',
+}: PaginationProps) {
   if (totalPages <= 1) return null
 
   return (
-    <nav aria-label="Provider results pages" className="flex justify-center">
+    <nav aria-label={ariaLabel} className="flex justify-center">
       <div className="flex flex-nowrap items-center justify-center gap-1 sm:gap-3">
         <motion.button
           type="button"

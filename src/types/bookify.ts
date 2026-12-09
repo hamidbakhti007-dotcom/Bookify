@@ -7,6 +7,14 @@ export interface ServiceCategory {
   image: string
 }
 
+export interface ProviderServiceItem {
+  id: string
+  name: string
+  description: string
+  price: string
+  durationMinutes: number
+}
+
 export interface ProfessionalListing {
   id: string
   name: string
@@ -14,8 +22,12 @@ export interface ProfessionalListing {
   phone: string
   address: string
   rating: number
+  reviewCount: number
+  bio: string
+  isAvailable: boolean
   categoryId: CategoryId
   image: string
+  services: readonly ProviderServiceItem[]
 }
 
 export interface PlatformMetric {
@@ -44,6 +56,7 @@ export interface FrequentlyAskedQuestion {
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
   listProfessionals(): readonly ProfessionalListing[]
+  getProfessionalById(id: string): ProfessionalListing | undefined
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]
