@@ -65,6 +65,13 @@ export interface UserProfileData {
   avatar: string
 }
 
+export interface AuthUser {
+  username: string
+  email: string
+  avatar?: string
+  role: 'user' | 'provider'
+}
+
 export interface BookingHistoryItem {
   id: string
   serviceName: string

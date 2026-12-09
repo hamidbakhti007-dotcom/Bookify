@@ -5,9 +5,11 @@ import {
   authInputClass,
   PasswordInput,
 } from '../components/auth/AuthSplitLayout'
+import { useAuth } from '../components/layout/authContext'
 import { usePageTransition } from '../components/layout/pageTransitionContext'
 
 export function LoginPage() {
+  const { login } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,7 +30,13 @@ export function LoginPage() {
       trimmedEmail.includes('provider') ||
       trimmedEmail.includes('dental') ||
       trimmedEmail.includes('barber')
-    navigateTo(isProviderLogin ? '/dashboard' : '/profile')
+
+    login({
+      username: trimmedEmail.split('@')[0] || 'User',
+      email: trimmedEmail,
+      role: isProviderLogin ? 'provider' : 'user',
+    })
+    navigateTo(isProviderLogin ? '/dashboard' : '/')
   }
 
   return (

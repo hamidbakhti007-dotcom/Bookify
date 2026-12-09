@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { motion } from 'motion/react'
 import { Header } from '../components/layout/Header'
 import { Footer } from '../components/layout/Footer'
+import { useAuth } from '../components/layout/authContext'
 import { usePageTransition } from '../components/layout/pageTransitionContext'
 import { Pagination } from '../components/discovery/Pagination'
 import { paginateItems } from '../components/discovery/paginationUtils'
@@ -66,8 +67,18 @@ function BookingHistoryCard({ item, onOpenProvider }: BookingHistoryCardProps) {
 }
 
 export function UserProfilePage() {
+  const { user, updateUser } = useAuth()
   const { handleLinkClick } = usePageTransition()
-  const initialProfile = bookifyService.getUserProfile()
+  const defaultProfile = bookifyService.getUserProfile()
+  const initialProfile =
+    user?.role === 'user'
+      ? {
+          ...defaultProfile,
+          username: user.username || defaultProfile.username,
+          email: user.email || defaultProfile.email,
+          avatar: user.avatar || defaultProfile.avatar,
+        }
+      : defaultProfile
   const bookings = bookifyService.listBookingHistory()
 
   const [savedProfile, setSavedProfile] = useState(initialProfile)
@@ -146,12 +157,21 @@ export function UserProfilePage() {
       }
     }
 
+    const trimmedUsername = username.trim()
+    const trimmedEmail = email.trim()
     setSavedProfile({
-      username: username.trim(),
+      username: trimmedUsername,
       phone: phone.trim(),
-      email: email.trim(),
+      email: trimmedEmail,
       avatar: avatarUrl,
     })
+    if (user?.role === 'user') {
+      updateUser({
+        username: trimmedUsername || user.username,
+        email: trimmedEmail || user.email,
+        avatar: avatarUrl,
+      })
+    }
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')

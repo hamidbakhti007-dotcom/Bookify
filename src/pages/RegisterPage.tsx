@@ -6,6 +6,7 @@ import {
   authInputClass,
   PasswordInput,
 } from '../components/auth/AuthSplitLayout'
+import { useAuth } from '../components/layout/authContext'
 import { usePageTransition } from '../components/layout/pageTransitionContext'
 import { bookifyService } from '../services/bookifyService'
 import type { CategoryId } from '../types/bookify'
@@ -13,6 +14,7 @@ import type { CategoryId } from '../types/bookify'
 type AccountRole = 'user' | 'provider'
 
 export function RegisterPage() {
+  const { login } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
   const states = bookifyService.listStates()
   const categories = bookifyService.listCategories()
@@ -68,7 +70,12 @@ export function RegisterPage() {
       return
     }
 
-    navigateTo('/profile')
+    login({
+      username: username.trim(),
+      email: email.trim(),
+      role: 'user',
+    })
+    navigateTo('/')
   }
 
   const handleStepTwoSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -80,6 +87,12 @@ export function RegisterPage() {
     }
 
     setError('')
+    login({
+      username: fullName.trim(),
+      email: email.trim(),
+      avatar: photoPreviewUrl ?? undefined,
+      role: 'provider',
+    })
     navigateTo('/dashboard')
   }
 
