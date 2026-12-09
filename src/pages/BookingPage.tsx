@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { motion } from 'motion/react'
-import { FaArrowLeft, FaCheck, FaCircleCheck, FaRegClock } from 'react-icons/fa6'
+import { FaArrowLeft, FaCalendarDays, FaCheck, FaLocationDot, FaRegClock } from 'react-icons/fa6'
 import { useParams } from 'react-router-dom'
 import { Header } from '../components/layout/Header'
 import { Footer } from '../components/layout/Footer'
@@ -25,21 +25,13 @@ function formatReadableDate(dateIso: string) {
   }).format(new Date(year, month - 1, day))
 }
 
-function buildBookingReference(providerId: string, serviceId: string, dateIso: string) {
-  const seed = [...`${providerId}-${serviceId}-${dateIso}`].reduce(
-    (sum, char) => sum + char.charCodeAt(0),
-    0,
-  )
-  return `BK-${dateIso.replace(/-/g, '').slice(2)}-${String(1000 + (seed % 9000))}`
-}
-
 interface BookingCardFlowProps {
   provider: ProfessionalListing
   initialService: ProviderServiceItem
 }
 
 function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
-  const { handleLinkClick } = usePageTransition()
+  const { navigateTo } = usePageTransition()
   const [step, setStep] = useState<BookingStepNumber>(2)
   const [selectedServiceId, setSelectedServiceId] = useState(initialService.id)
   const [viewYear, setViewYear] = useState(DEFAULT_YEAR)
@@ -49,12 +41,6 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
   const slots = bookifyService.listTimeSlots(provider.id, selectedDate)
   const firstAvailableSlot = slots.find((slot) => slot.available)?.time ?? slots[0]?.time ?? ''
   const [selectedTime, setSelectedTime] = useState(firstAvailableSlot)
-
-  const [customerName, setCustomerName] = useState('')
-  const [customerPhone, setCustomerPhone] = useState('')
-  const [notes, setNotes] = useState('')
-  const [formError, setFormError] = useState('')
-  const [confirmedRef, setConfirmedRef] = useState<string | null>(null)
 
   const selectedService =
     provider.services.find((item) => item.id === selectedServiceId) ?? initialService
@@ -73,78 +59,11 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
     }
   }
 
-  const handleConfirmSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!customerName.trim() || !customerPhone.trim()) {
-      setFormError('Please enter your name and phone number to confirm your appointment.')
-      return
-    }
-    setFormError('')
-    setConfirmedRef(buildBookingReference(provider.id, selectedService.id, selectedDate))
-  }
-
   const steps: { number: BookingStepNumber; label: string }[] = [
     { number: 1, label: '1. Select Service' },
     { number: 2, label: '2. Date & Time' },
     { number: 3, label: '3. Confirm' },
   ]
-
-  if (confirmedRef) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-3xl rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-xl shadow-brand-100/60 sm:p-10"
-      >
-        <div className="mx-auto grid size-14 place-items-center rounded-full bg-success-100 text-success-600">
-          <FaCircleCheck aria-hidden="true" className="size-7" />
-        </div>
-        <h1 className="mt-5 text-2xl font-semibold tracking-tight text-neutral-950">
-          Appointment Confirmed
-        </h1>
-        <p className="mt-2 text-sm text-neutral-600">
-          Reference <span className="font-semibold text-neutral-900">{confirmedRef}</span> with{' '}
-          {provider.name} ({provider.businessName})
-        </p>
-
-        <div className="mt-6 rounded-xl border border-brand-100 bg-brand-50 p-5 text-left text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-neutral-900">{selectedService.name}</span>
-            <span className="font-semibold text-brand-700">{selectedService.price}</span>
-          </div>
-          <p className="mt-2 text-neutral-700">
-            {formatReadableDate(selectedDate)} at{' '}
-            <span className="font-medium text-neutral-900">{activeTime}</span>
-          </p>
-          <p className="mt-1 text-neutral-600">{provider.address}</p>
-          <p className="mt-2 text-xs text-neutral-500">
-            Booked for {customerName} ({customerPhone})
-          </p>
-        </div>
-
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <motion.a
-            href="/discover"
-            onClick={(event) => handleLinkClick(event, '/discover')}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="brand-gradient rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-sm"
-          >
-            Browse More Professionals
-          </motion.a>
-          <motion.a
-            href="/"
-            onClick={(event) => handleLinkClick(event, '/')}
-            whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
-            className="rounded-lg border border-brand-200 px-5 py-2.5 text-sm font-semibold text-brand-700"
-          >
-            Back to Home
-          </motion.a>
-        </div>
-      </motion.div>
-    )
-  }
 
   return (
     <div className="mx-auto max-w-3xl rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl shadow-brand-100/60 sm:p-8">
@@ -254,7 +173,7 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
 
             <div>
               <h2 className="text-sm font-medium text-neutral-900">Available Time Slots</h2>
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {slots.map((slot) => {
                   const isSelected = slot.time === activeTime && slot.available
 
@@ -265,7 +184,7 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
                       disabled={!slot.available}
                       onClick={() => setSelectedTime(slot.time)}
                       aria-pressed={isSelected}
-                      className={`rounded-lg border px-3 py-3 text-sm font-medium transition-colors ${
+                      className={`rounded-lg border px-2.5 py-2.5 text-xs font-medium transition-colors sm:text-sm ${
                         isSelected
                           ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
                           : slot.available
@@ -310,68 +229,50 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
       )}
 
       {step === 3 && (
-        <motion.form
+        <motion.div
           key="step-3"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          onSubmit={handleConfirmSubmit}
           className="mt-6 space-y-5"
         >
-          <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-medium text-neutral-900">{selectedService.name}</p>
-              <span className="font-semibold text-brand-700">{selectedService.price}</span>
+          <div className="rounded-2xl border border-brand-100 bg-brand-50 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-brand-100 pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                  Appointment Summary
+                </p>
+                <p className="mt-1 text-base font-semibold text-neutral-950 sm:text-lg">
+                  {selectedService.name}
+                </p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-neutral-600">
+                  <FaRegClock aria-hidden="true" className="size-3.5" />
+                  <span>{selectedService.durationMinutes} min</span>
+                </p>
+              </div>
+              <span className="text-lg font-semibold text-brand-700">
+                {selectedService.price}
+              </span>
             </div>
-            <p className="mt-1.5 text-sm text-neutral-700">
-              {formatReadableDate(selectedDate)} at{' '}
-              <span className="font-medium text-neutral-900">{activeTime}</span>
-            </p>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-neutral-600">
-              <FaRegClock aria-hidden="true" className="size-3.5" />
-              <span>{selectedService.durationMinutes} min</span>
-            </p>
+
+            <div className="mt-4 space-y-2.5 text-sm text-neutral-700">
+              <p className="flex items-center gap-2.5">
+                <FaCalendarDays aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
+                <span>
+                  {formatReadableDate(selectedDate)} at{' '}
+                  <span className="font-semibold text-neutral-900">{activeTime}</span>
+                </span>
+              </p>
+              <p className="flex items-start gap-2.5">
+                <FaLocationDot aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                <span>
+                  <span className="font-medium text-neutral-900">{provider.businessName}</span>
+                  {' — '}
+                  {provider.address}
+                </span>
+              </p>
+            </div>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm">
-              <span className="font-medium text-neutral-800">Full Name</span>
-              <input
-                type="text"
-                value={customerName}
-                onChange={(event) => setCustomerName(event.target.value)}
-                placeholder="Enter your full name"
-                className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium text-neutral-800">Phone Number</span>
-              <input
-                type="tel"
-                value={customerPhone}
-                onChange={(event) => setCustomerPhone(event.target.value)}
-                placeholder="0550 00 00 00"
-                className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400"
-              />
-            </label>
-          </div>
-
-          <label className="block text-sm">
-            <span className="font-medium text-neutral-800">Notes (Optional)</span>
-            <input
-              type="text"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Any preference or details for the professional"
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400"
-            />
-          </label>
-
-          {formError && (
-            <p role="alert" className="text-sm font-medium text-error-600">
-              {formError}
-            </p>
-          )}
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
@@ -382,7 +283,8 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
               Back
             </button>
             <motion.button
-              type="submit"
+              type="button"
+              onClick={() => navigateTo(`/thank-you/${provider.id}`)}
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               className="brand-gradient flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-white shadow-sm"
@@ -390,7 +292,7 @@ function BookingCardFlow({ provider, initialService }: BookingCardFlowProps) {
               Confirm Appointment
             </motion.button>
           </div>
-        </motion.form>
+        </motion.div>
       )}
     </div>
   )

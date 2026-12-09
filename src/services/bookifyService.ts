@@ -263,32 +263,31 @@ const faqs: readonly FrequentlyAskedQuestion[] = [
   },
 ]
 
-const defaultTimeSlots = [
+const dailyTimeSlots = [
+  '08:00 AM',
   '09:00 AM',
-  '10:30 AM',
-  '11:30 AM',
-  '01:00 PM',
-  '02:30 PM',
-  '04:00 PM',
-] as const
-
-const alternateTimeSlots = [
-  '09:30 AM',
-  '10:30 AM',
+  '10:00 AM',
+  '11:00 AM',
   '12:00 PM',
-  '01:30 PM',
+  '01:00 PM',
+  '02:00 PM',
   '03:00 PM',
-  '04:30 PM',
+  '04:00 PM',
+  '05:00 PM',
+  '06:00 PM',
+  '07:00 PM',
+  '08:00 PM',
+  '09:00 PM',
 ] as const
 
 function listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOption[] {
   const seed = [...`${providerId}:${dateIso}`].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
-  const slots = seed % 2 === 0 ? defaultTimeSlots : alternateTimeSlots
-  const unavailableIndex = seed % 5 === 0 ? (seed % slots.length) : -1
+  const unavailableA = seed % 7 === 0 ? (seed % dailyTimeSlots.length) : -1
+  const unavailableB = seed % 4 === 0 ? ((seed + 5) % dailyTimeSlots.length) : -1
 
-  return slots.map((time, index) => ({
+  return dailyTimeSlots.map((time, index) => ({
     time,
-    available: index !== unavailableIndex,
+    available: index !== unavailableA && index !== unavailableB,
   }))
 }
 
