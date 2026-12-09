@@ -58,11 +58,31 @@ export interface TimeSlotOption {
   available: boolean
 }
 
+export interface UserProfileData {
+  username: string
+  phone: string
+  email: string
+  avatar: string
+}
+
+export interface BookingHistoryItem {
+  id: string
+  serviceName: string
+  date: string
+  time: string
+  providerId: string
+  providerName: string
+  providerAvatar: string
+  price: string
+}
+
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
   listProfessionals(): readonly ProfessionalListing[]
   getProfessionalById(id: string): ProfessionalListing | undefined
   listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOption[]
+  getUserProfile(): UserProfileData
+  listBookingHistory(): readonly BookingHistoryItem[]
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]

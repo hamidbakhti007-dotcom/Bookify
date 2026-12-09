@@ -6,6 +6,7 @@ interface PaginationProps {
   totalPages: number
   onPageChange: (page: number) => void
   ariaLabel?: string
+  align?: 'center' | 'start'
 }
 
 const pageButtonClass =
@@ -16,11 +17,15 @@ export function Pagination({
   totalPages,
   onPageChange,
   ariaLabel = 'Provider results pages',
+  align = 'center',
 }: PaginationProps) {
   if (totalPages <= 1) return null
 
   return (
-    <nav aria-label={ariaLabel} className="flex justify-center">
+    <nav
+      aria-label={ariaLabel}
+      className={align === 'start' ? 'flex justify-start' : 'flex justify-center'}
+    >
       <div className="flex flex-nowrap items-center justify-center gap-1 sm:gap-3">
         <motion.button
           type="button"

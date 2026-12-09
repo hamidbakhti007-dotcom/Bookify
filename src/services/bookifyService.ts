@@ -1,5 +1,6 @@
 import type {
   BookifyService,
+  BookingHistoryItem,
   BookingStep,
   CustomerReview,
   FrequentlyAskedQuestion,
@@ -7,6 +8,7 @@ import type {
   ProfessionalListing,
   ServiceCategory,
   TimeSlotOption,
+  UserProfileData,
 } from '../types/bookify'
 
 const categories: readonly ServiceCategory[] = [
@@ -678,11 +680,113 @@ function listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOp
   }))
 }
 
+const defaultUserProfile: UserProfileData = {
+  username: '',
+  phone: '',
+  email: '',
+  avatar: '/images/Women_phone.webp',
+}
+
+const bookingHistory: readonly BookingHistoryItem[] = [
+  {
+    id: 'bk-1',
+    serviceName: 'Root Canal',
+    date: '28 Nov 2026',
+    time: '10:30 AM',
+    providerId: 'omar-said',
+    providerName: 'Omar Said',
+    providerAvatar: '/images/Support_agent.webp',
+    price: '7000DA',
+  },
+  {
+    id: 'bk-2',
+    serviceName: 'Teeth Whitening',
+    date: '12 Nov 2026',
+    time: '09:00 AM',
+    providerId: 'omar-said',
+    providerName: 'Omar Said',
+    providerAvatar: '/images/Support_agent.webp',
+    price: '5500DA',
+  },
+  {
+    id: 'bk-3',
+    serviceName: 'Dental Checkup & Scaling',
+    date: '21 Oct 2026',
+    time: '02:30 PM',
+    providerId: 'omar-said',
+    providerName: 'Omar Said',
+    providerAvatar: '/images/Support_agent.webp',
+    price: '3000DA',
+  },
+  {
+    id: 'bk-4',
+    serviceName: 'Skin Fade & Styling',
+    date: '09 Oct 2026',
+    time: '04:00 PM',
+    providerId: 'walid-bensaid',
+    providerName: 'Walid Bensaid',
+    providerAvatar: '/images/big_barber.webp',
+    price: '1200DA',
+  },
+  {
+    id: 'bk-5',
+    serviceName: 'Mathematics Intensive',
+    date: '29 Sep 2026',
+    time: '05:00 PM',
+    providerId: 'yasmine-cherif',
+    providerName: 'Yasmine Cherif',
+    providerAvatar: '/images/Teacher.webp',
+    price: '2500DA',
+  },
+  {
+    id: 'bk-6',
+    serviceName: 'LED Teeth Whitening',
+    date: '14 Sep 2026',
+    time: '11:00 AM',
+    providerId: 'sarah-khelifi',
+    providerName: 'Sarah Khelifi',
+    providerAvatar: '/images/Primary_dentist.webp',
+    price: '6000DA',
+  },
+  {
+    id: 'bk-7',
+    serviceName: 'Low Taper & Lineup',
+    date: '02 Sep 2026',
+    time: '06:00 PM',
+    providerId: 'mehdi-ziani',
+    providerName: 'Mehdi Ziani',
+    providerAvatar: '/images/Secondary_barber.webp',
+    price: '1000DA',
+  },
+  {
+    id: 'bk-8',
+    serviceName: 'English Speaking Lab',
+    date: '19 Aug 2026',
+    time: '01:00 PM',
+    providerId: 'nadia-benali',
+    providerName: 'Nadia Benali',
+    providerAvatar: '/images/Women_phone.webp',
+    price: '2200DA',
+  },
+  {
+    id: 'bk-9',
+    serviceName: 'Molar Cavity Filling',
+    date: '05 Aug 2026',
+    time: '10:00 AM',
+    providerId: 'karim-bouzid',
+    providerName: 'Karim Bouzid',
+    providerAvatar: '/images/Secondary_dental.webp',
+    price: '4200DA',
+  },
+]
+
 export const bookifyService: BookifyService = {
   listCategories: () => categories,
   listProfessionals: () => professionals,
   getProfessionalById: (id) => professionals.find((professional) => professional.id === id),
   listTimeSlots,
+  getUserProfile: () => defaultUserProfile,
+  listBookingHistory: () => bookingHistory,
   listMetrics: () => metrics,
   listReviews: () => reviews,
   listBookingSteps: () => bookingSteps,
