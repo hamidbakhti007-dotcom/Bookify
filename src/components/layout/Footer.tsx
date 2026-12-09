@@ -2,10 +2,12 @@ import { useRef } from 'react'
 import { FaArrowUp } from 'react-icons/fa6'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Reveal } from '../Reveal'
+import { usePageTransition } from './pageTransitionContext'
 
 export function Footer() {
   const footerRef = useRef<HTMLElement>(null)
   const reduceMotion = useReducedMotion() ?? false
+  const { handleLinkClick } = usePageTransition()
   const { scrollYProgress } = useScroll({
     target: footerRef,
     offset: ['start end', 'end end'],
@@ -18,6 +20,7 @@ export function Footer() {
         <p>© {new Date().getFullYear()} Bookify. Find your time.</p>
         <motion.a
           href="#top"
+          onClick={(event) => handleLinkClick(event, '#top')}
           whileHover={{ x: 4, color: 'var(--color-brand-800)' }}
           className="inline-flex items-center gap-2 whitespace-nowrap font-semibold text-brand-700"
         >

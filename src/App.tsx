@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
+import { PageTransitionProvider, PageTransitionShell } from './components/layout/PageTransition'
 import { HeroSection } from './components/HeroSection'
 import { SearchAndReviewsSection } from './components/SearchAndReviewsSection'
 import { CategoriesGrid } from './components/CategoriesGrid'
@@ -27,11 +28,15 @@ function HomePage() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/discover" element={<DiscoveryPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <PageTransitionProvider>
+        <PageTransitionShell>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/discover" element={<DiscoveryPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </PageTransitionShell>
+      </PageTransitionProvider>
     </BrowserRouter>
   )
 }

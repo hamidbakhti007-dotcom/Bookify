@@ -5,6 +5,7 @@ import { bookifyService } from '../services/bookifyService'
 import type { PlatformMetric } from '../types/bookify'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
+import { usePageTransition } from './layout/pageTransitionContext'
 
 function MetricCounter({ metric }: { metric: PlatformMetric }) {
   const count = useMotionValue(0)
@@ -38,6 +39,7 @@ function MetricCounter({ metric }: { metric: PlatformMetric }) {
 export function HeroSection() {
   const metrics = bookifyService.listMetrics()
   const reduceMotion = useReducedMotion()
+  const { handleLinkClick } = usePageTransition()
 
   return (
     <section id="top" className="hero-backdrop pb-16 pt-24 sm:pb-20 sm:pt-28">
@@ -65,6 +67,7 @@ export function HeroSection() {
           <Reveal delay={0.2}>
             <motion.a
               href="/discover"
+              onClick={(event) => handleLinkClick(event, '/discover')}
               whileHover={{ scale: 1.035 }}
               whileTap={{ scale: 0.98 }}
               className="brand-gradient mt-7 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-200"

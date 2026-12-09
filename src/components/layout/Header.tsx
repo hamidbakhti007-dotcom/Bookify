@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { FaBars, FaXmark } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { MouseEvent } from 'react'
 import { FadeText } from '../FadeText'
+import { usePageTransition } from './pageTransitionContext'
 
 const links = [
   { label: 'About Us', section: 'about' },
@@ -15,7 +16,8 @@ const links = [
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
+  const { handleLinkClick } = usePageTransition()
+
   useEffect(() => {
     if (location.pathname !== '/' || !location.hash) return
 
@@ -25,35 +27,22 @@ export function Header() {
     })
   }, [location.hash, location.pathname])
 
-  const handleSectionClick = (
-    event: MouseEvent<HTMLAnchorElement>,
-    section: string,
-  ) => {
+  const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, target: string) => {
     setMenuOpen(false)
-
-    if (
-      location.pathname === '/' ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return
-    }
-
-    event.preventDefault()
-    navigate({ pathname: '/', hash: `#${section}` })
+    handleLinkClick(event, target)
   }
 
   const sectionHref = (section: string) =>
     location.pathname === '/' ? `#${section}` : `/#${section}`
 
+  const brandHref = location.pathname === '/' ? '#top' : '/'
+
   return (
     <header className="absolute inset-x-0 top-0 z-30">
       <nav className="page-shell flex h-20 items-center justify-between" aria-label="Main navigation">
         <motion.a
-          href="#top"
+          href={brandHref}
+          onClick={(event) => handleNavClick(event, brandHref)}
           initial={{ opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -68,7 +57,7 @@ export function Header() {
             <motion.a
               key={link.section}
               href={sectionHref(link.section)}
-              onClick={(event) => handleSectionClick(event, link.section)}
+              onClick={(event) => handleNavClick(event, sectionHref(link.section))}
               whileHover={{ color: 'var(--color-brand-700)' }}
               className="text-sm font-medium text-neutral-700"
             >
@@ -79,7 +68,8 @@ export function Header() {
 
         <div className="hidden items-center gap-2 sm:flex lg:gap-3">
           <motion.a
-            href="#categories"
+            href={sectionHref('categories')}
+            onClick={(event) => handleNavClick(event, sectionHref('categories'))}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -90,7 +80,8 @@ export function Header() {
             Log In
           </motion.a>
           <motion.a
-            href="#categories"
+            href={sectionHref('categories')}
+            onClick={(event) => handleNavClick(event, sectionHref('categories'))}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -126,7 +117,7 @@ export function Header() {
                 <motion.a
                   key={link.section}
                   href={sectionHref(link.section)}
-                  onClick={(event) => handleSectionClick(event, link.section)}
+                  onClick={(event) => handleNavClick(event, sectionHref(link.section))}
                   whileHover={{ color: 'var(--color-brand-700)' }}
                   className="font-medium text-neutral-800"
                 >
@@ -134,11 +125,17 @@ export function Header() {
                 </motion.a>
               ))}
               <div className="flex gap-3 border-t border-neutral-200 pt-4">
-                <motion.a href="#categories" whileHover={{ scale: 1.035 }} className="brand-gradient rounded-md px-4 py-2 text-sm font-semibold text-white">
+                <motion.a
+                  href={sectionHref('categories')}
+                  onClick={(event) => handleNavClick(event, sectionHref('categories'))}
+                  whileHover={{ scale: 1.035 }}
+                  className="brand-gradient rounded-md px-4 py-2 text-sm font-semibold text-white"
+                >
                   Log In
                 </motion.a>
                 <motion.a
-                  href="#categories"
+                  href={sectionHref('categories')}
+                  onClick={(event) => handleNavClick(event, sectionHref('categories'))}
                   whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
                   className="rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700"
                 >

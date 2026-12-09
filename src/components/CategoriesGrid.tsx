@@ -3,9 +3,11 @@ import { motion } from 'motion/react'
 import { bookifyService } from '../services/bookifyService'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
+import { usePageTransition } from './layout/pageTransitionContext'
 
 export function CategoriesGrid() {
   const categories = bookifyService.listCategories()
+  const { handleLinkClick } = usePageTransition()
 
   return (
     <section id="categories" className="page-shell py-12 sm:py-16">
@@ -20,6 +22,7 @@ export function CategoriesGrid() {
         </div>
         <motion.a
           href="/discover"
+          onClick={(event) => handleLinkClick(event, '/discover')}
           whileHover={{ x: 4, color: 'var(--color-brand-800)' }}
           className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-brand-700"
         >
@@ -33,6 +36,7 @@ export function CategoriesGrid() {
           <Reveal key={category.id} delay={index * 0.08}>
             <motion.a
               href="/discover"
+              onClick={(event) => handleLinkClick(event, '/discover')}
               whileHover={{ y: -5 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
               className="group block"
