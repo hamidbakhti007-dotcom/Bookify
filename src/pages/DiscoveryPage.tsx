@@ -4,6 +4,7 @@ import { Header } from '../components/layout/Header'
 import { Footer } from '../components/layout/Footer'
 import { CategoryTag } from '../components/discovery/CategoryTag'
 import { Pagination } from '../components/discovery/Pagination'
+import { paginateItems } from '../components/discovery/paginationUtils'
 import { ProviderCard } from '../components/discovery/ProviderCard'
 import { bookifyService } from '../services/bookifyService'
 import type { CategoryId } from '../types/bookify'
@@ -15,8 +16,6 @@ const filters: { id: CategoryId | 'all'; label: string }[] = [
   { id: 'teacher', label: 'Teacher' },
 ]
 
-const pageSize = 1
-
 export function DiscoveryPage() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all' | null>('all')
   const [currentPage, setCurrentPage] = useState(1)
@@ -25,11 +24,11 @@ export function DiscoveryPage() {
     selectedCategory && selectedCategory !== 'all'
       ? professionals.filter((professional) => professional.categoryId === selectedCategory)
       : professionals
-  const totalPages = Math.max(1, Math.ceil(filteredProfessionals.length / pageSize))
-  const pageProfessionals = filteredProfessionals.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  )
+  const {
+    currentPage: safePage,
+    totalPages,
+    pageItems: pageProfessionals,
+  } = paginateItems(filteredProfessionals, currentPage)
 
   const selectCategory = (category: CategoryId | 'all') => {
     setSelectedCategory((selected) => (selected === category ? null : category))
@@ -65,7 +64,7 @@ export function DiscoveryPage() {
           <div id="provider-results" className="mt-10 sm:mt-12">
             {pageProfessionals.length > 0 ? (
               <motion.div
-                key={`${selectedCategory}-${currentPage}`}
+                key={`${selectedCategory}-${safePage}`}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
@@ -84,7 +83,7 @@ export function DiscoveryPage() {
 
           <div className="mt-16 sm:mt-20">
             <Pagination
-              currentPage={currentPage}
+              currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
             />

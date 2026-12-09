@@ -7,10 +7,9 @@ import { Footer } from '../components/layout/Footer'
 import { usePageTransition } from '../components/layout/pageTransitionContext'
 import { categoryLabels } from '../components/discovery/categoryMeta'
 import { Pagination } from '../components/discovery/Pagination'
+import { paginateItems } from '../components/discovery/paginationUtils'
 import { ServiceCard } from '../components/discovery/ServiceCard'
 import { bookifyService } from '../services/bookifyService'
-
-const pageSize = 3
 
 export function ProviderProfilePage() {
   const { providerId } = useParams<{ providerId: string }>()
@@ -46,9 +45,11 @@ export function ProviderProfilePage() {
     )
   }
 
-  const totalPages = Math.max(1, Math.ceil(provider.services.length / pageSize))
-  const safePage = Math.min(currentPage, totalPages)
-  const pageServices = provider.services.slice((safePage - 1) * pageSize, safePage * pageSize)
+  const {
+    currentPage: safePage,
+    totalPages,
+    pageItems: pageServices,
+  } = paginateItems(provider.services, currentPage)
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(provider.address)}`
 
   return (
