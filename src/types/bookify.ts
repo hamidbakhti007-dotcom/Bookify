@@ -8,7 +8,8 @@ export interface ServiceCategory {
 }
 
 export interface PlatformMetric {
-  value: string
+  value: number
+  suffix: '+' | ''
   label: string
 }
 

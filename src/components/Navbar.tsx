@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { FaBars, FaXmark } from 'react-icons/fa6'
+import { AnimatePresence, motion } from 'motion/react'
+import { FadeText } from './FadeText'
 
 const links = [
   { label: 'About Us', href: '#about' },
@@ -14,53 +16,43 @@ export function Navbar() {
   return (
     <header className="absolute inset-x-0 top-0 z-30">
       <nav className="page-shell flex h-20 items-center justify-between" aria-label="Main navigation">
-        <a href="#top" className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-brand-700">
-          <svg
-            aria-hidden="true"
-            className="h-8 w-8"
-            viewBox="0 0 36 36"
-            fill="none"
-          >
-            <path
-              d="M7 6.5h15.2A6.8 6.8 0 0 1 29 13.3v14.2a2 2 0 0 1-3.3 1.5L18 22.2l-7.7 6.9A2 2 0 0 1 7 27.6V6.5Z"
-              fill="currentColor"
-              opacity=".16"
-            />
-            <path
-              d="M9 7.5h13.2A5.8 5.8 0 0 1 28 13.3v11.6l-8.6-7.6a2 2 0 0 0-2.8 0L8 25.2V8.5a1 1 0 0 1 1-1Z"
-              stroke="currentColor"
-              strokeWidth="2"
-            />
-            <path d="M12 12h10M12 16h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span>Bookify</span>
-        </a>
+        <motion.a
+          href="#top"
+          whileHover={{ scale: 1.035 }}
+          className="flex items-center"
+        >
+          <img src="/images/bookify_logo.svg" alt="Bookify" className="h-10 w-auto sm:h-11" />
+        </motion.a>
 
-        <div className="hidden items-center gap-5 sm:flex lg:gap-8">
+        <div className="hidden items-center gap-3 sm:flex md:gap-5 lg:gap-8">
           {links.map((link) => (
-            <a
+            <motion.a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-neutral-700 transition-colors hover:text-brand-700"
+              whileHover={{ color: 'var(--color-brand-700)' }}
+              className="text-sm font-medium text-neutral-700"
             >
-              {link.label}
-            </a>
+              <FadeText>{link.label}</FadeText>
+            </motion.a>
           ))}
         </div>
 
         <div className="hidden items-center gap-2 sm:flex lg:gap-3">
-          <a
+          <motion.a
             href="#categories"
-            className="rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            whileHover={{ scale: 1.035 }}
+            whileTap={{ scale: 0.98 }}
+            className="brand-gradient rounded-md px-3 py-2.5 text-sm font-semibold text-white lg:px-5"
           >
-            Log In
-          </a>
-          <a
+            <FadeText>Log In</FadeText>
+          </motion.a>
+          <motion.a
             href="#categories"
-            className="rounded-md border border-brand-600 px-5 py-2.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+            whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
+            className="rounded-md border border-brand-600 px-3 py-2.5 text-sm font-semibold text-brand-700 lg:px-5"
           >
-            Register
-          </a>
+            <FadeText>Register</FadeText>
+          </motion.a>
         </div>
 
         <button
@@ -74,30 +66,43 @@ export function Navbar() {
         </button>
       </nav>
 
-      {menuOpen && (
-        <div className="page-shell rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl sm:hidden">
-          <div className="flex flex-col gap-4">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="font-medium text-neutral-800"
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="flex gap-3 border-t border-neutral-200 pt-4">
-              <a href="#categories" className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white">
-                Log In
-              </a>
-              <a href="#categories" className="rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700">
-                Register
-              </a>
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="page-shell rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl sm:hidden"
+          >
+            <div className="flex flex-col gap-4">
+              {links.map((link) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  whileHover={{ color: 'var(--color-brand-700)' }}
+                  className="font-medium text-neutral-800"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <FadeText>{link.label}</FadeText>
+                </motion.a>
+              ))}
+              <div className="flex gap-3 border-t border-neutral-200 pt-4">
+                <motion.a href="#categories" whileHover={{ scale: 1.035 }} className="brand-gradient rounded-md px-4 py-2 text-sm font-semibold text-white">
+                  <FadeText>Log In</FadeText>
+                </motion.a>
+                <motion.a
+                  href="#categories"
+                  whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
+                  className="rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700"
+                >
+                  <FadeText>Register</FadeText>
+                </motion.a>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

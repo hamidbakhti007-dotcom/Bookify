@@ -94,12 +94,12 @@
 
 html {
   min-width: 320px;
-  scroll-behavior: smooth;
 }
 
 body {
   min-width: 320px;
   margin: 0;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: var(--text-body);
 }
@@ -127,15 +127,12 @@ input:focus-visible {
 }
 
 .page-shell {
-  width: min(100% - 3rem, 76rem);
+  width: min(100% - clamp(2rem, 4vw, 6rem), 112rem);
   margin-inline: auto;
 }
 
 .hero-backdrop {
-  background:
-    radial-gradient(ellipse at 86% 20%, var(--color-brand-200), transparent 38%),
-    radial-gradient(ellipse at 54% 54%, var(--color-brand-50), transparent 52%),
-    var(--color-neutral-50);
+  background: var(--color-neutral-50);
 }
 
 .hero-collage {
@@ -189,7 +186,7 @@ input:focus-visible {
 }
 
 .review-track {
-  transition: transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  will-change: transform;
 }
 
 .review-card {
@@ -211,11 +208,7 @@ input:focus-visible {
 }
 
 .category-photo img {
-  transition: transform 500ms ease;
-}
-
-.category-photo:hover img {
-  transform: scale(1.06);
+  display: block;
 }
 
 .step-connector {
@@ -224,6 +217,17 @@ input:focus-visible {
 
 .faq-gradient {
   background: linear-gradient(105deg, var(--color-brand-500), var(--color-brand-700));
+}
+
+.brand-gradient {
+  background: linear-gradient(110deg, var(--color-brand-500), var(--color-brand-700));
+}
+
+.brand-gradient-text {
+  background: linear-gradient(110deg, var(--color-brand-500), var(--color-brand-800));
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .footer-wordmark {
@@ -285,8 +289,5 @@ input:focus-visible {
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

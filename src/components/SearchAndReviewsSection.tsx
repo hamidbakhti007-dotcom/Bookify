@@ -4,6 +4,7 @@ import type { IconType } from 'react-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { bookifyService } from '../services/bookifyService'
 import type { CategoryId, ServiceCategory } from '../types/bookify'
+import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 
 const categoryIcons: Record<CategoryId, IconType> = {
@@ -41,7 +42,9 @@ export function SearchAndReviewsSection() {
         <div className="min-w-0 pt-3">
           <Reveal>
             <h2 className="max-w-2xl text-section font-medium leading-[1.12] tracking-[-0.04em] text-neutral-950">
-              Multiple Categories—With New Ones Added Every Day
+              <FadeText className="block">
+                Multiple Categories—With <span className="brand-gradient-text">New Ones Added Every Day</span>
+              </FadeText>
             </h2>
           </Reveal>
 
@@ -76,13 +79,15 @@ export function SearchAndReviewsSection() {
                   if (event.key === 'Escape') setDropdownOpen(false)
                 }}
               />
-              <button
+              <motion.button
                 type="submit"
                 aria-label="Show service categories"
-                className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-brand-600 transition-colors hover:bg-brand-50"
+                whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
+                whileTap={{ scale: 0.96 }}
+                className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-brand-600"
               >
                 <FaMagnifyingGlass aria-hidden="true" />
-              </button>
+              </motion.button>
               <AnimatePresence>
                 {dropdownOpen && (
                   <motion.div
@@ -98,18 +103,19 @@ export function SearchAndReviewsSection() {
                     {searchCategories.map((category) => {
                       const Icon = categoryIcons[category.id]
                       return (
-                        <button
+                        <motion.button
                           key={category.id}
                           type="button"
                           role="option"
                           aria-selected={search === category.name}
-                          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-neutral-800 transition-colors hover:bg-brand-50"
+                          whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
+                          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-neutral-800"
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => chooseCategory(category.name)}
                         >
                           <Icon aria-hidden="true" className="text-brand-600" />
                           {category.name === 'Teacher' ? 'Teacher / Private Tutor' : category.name}
-                        </button>
+                        </motion.button>
                       )
                     })}
                   </motion.div>
@@ -120,13 +126,20 @@ export function SearchAndReviewsSection() {
 
           <Reveal delay={0.14}>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-              {trustPoints.map((point) => (
-                <li key={point} className="flex items-center gap-2 text-xs font-medium text-neutral-700 sm:text-sm">
+              {trustPoints.map((point, index) => (
+                <motion.li
+                  key={point}
+                  initial={{ opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.45 }}
+                  transition={{ duration: 0.45, delay: index * 0.06, ease: 'easeOut' }}
+                  className="flex items-center gap-2 text-xs font-medium text-neutral-700 sm:text-sm"
+                >
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success-500 text-white">
                     <FaCheck aria-hidden="true" className="text-[0.65rem]" />
                   </span>
-                  {point}
-                </li>
+                  <FadeText delay={0.04}>{point}</FadeText>
+                </motion.li>
               ))}
             </ul>
           </Reveal>
@@ -134,32 +147,39 @@ export function SearchAndReviewsSection() {
           <Reveal delay={0.2}>
             <div className="mt-8">
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-semibold text-neutral-800">Loved by customers across Algeria</p>
+                <p className="text-sm font-semibold text-neutral-800">
+                  <FadeText>Loved by customers across Algeria</FadeText>
+                </p>
                 <div className="flex gap-2">
-                  <button
+                  <motion.button
                     type="button"
                     aria-label="Previous reviews"
-                    className="grid h-9 w-9 place-items-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-brand-500 hover:text-brand-700 disabled:opacity-40"
+                    whileHover={{ borderColor: 'var(--color-brand-500)', color: 'var(--color-brand-700)' }}
+                    whileTap={{ scale: 0.94 }}
+                    className="grid h-9 w-9 place-items-center rounded-full border border-neutral-300 text-neutral-700 disabled:opacity-40"
                     onClick={() => setActiveReview((index) => Math.max(0, index - 1))}
                     disabled={activeReview === 0}
                   >
                     <span aria-hidden="true">←</span>
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
                     aria-label="Next reviews"
-                    className="grid h-9 w-9 place-items-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-brand-500 hover:text-brand-700 disabled:opacity-40"
+                    whileHover={{ borderColor: 'var(--color-brand-500)', color: 'var(--color-brand-700)' }}
+                    whileTap={{ scale: 0.94 }}
+                    className="grid h-9 w-9 place-items-center rounded-full border border-neutral-300 text-neutral-700 disabled:opacity-40"
                     onClick={() => setActiveReview((index) => Math.min(lastReview, index + 1))}
                     disabled={activeReview === lastReview}
                   >
                     <span aria-hidden="true">→</span>
-                  </button>
+                  </motion.button>
                 </div>
               </div>
-              <div className="overflow-hidden pb-5">
-                <div
+              <div className="overflow-x-clip overflow-y-visible px-2 pb-10 pt-3">
+                <motion.div
                   className="review-track -mx-2 flex"
-                  style={{ transform: `translateX(-${activeReview * 50}%)` }}
+                  animate={{ x: `-${activeReview * 50}%` }}
+                  transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
                   aria-live="polite"
                 >
                   {reviews.map((review) => (
@@ -170,15 +190,19 @@ export function SearchAndReviewsSection() {
                             <FaStar key={index} aria-hidden="true" className="text-xs" />
                           ))}
                         </div>
-                        <p className="mt-4 flex-1 text-sm leading-6 text-neutral-600">{review.quote}</p>
+                        <p className="mt-4 flex-1 text-sm leading-6 text-neutral-600">
+                          <FadeText>{review.quote}</FadeText>
+                        </p>
                         <div className="mt-5">
-                          <p className="text-sm font-semibold text-neutral-900">{review.name}</p>
-                          <p className="mt-0.5 text-xs text-neutral-500">{review.location}, Algeria</p>
+                          <p className="text-sm font-semibold text-neutral-900"><FadeText>{review.name}</FadeText></p>
+                          <p className="mt-0.5 text-xs text-neutral-500">
+                            <FadeText>{review.location}, Algeria</FadeText>
+                          </p>
                         </div>
                       </div>
                     </article>
                   ))}
-                </div>
+                </motion.div>
               </div>
             </div>
           </Reveal>

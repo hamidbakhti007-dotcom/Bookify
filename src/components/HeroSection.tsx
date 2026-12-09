@@ -1,63 +1,112 @@
+import { useEffect } from 'react'
 import { FaArrowRight } from 'react-icons/fa6'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { bookifyService } from '../services/bookifyService'
+import type { PlatformMetric } from '../types/bookify'
+import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
+
+function MetricCounter({ metric }: { metric: PlatformMetric }) {
+  const count = useMotionValue(0)
+  const display = useTransform(count, (current) => {
+    const rounded = Math.round(current)
+    const compact = rounded >= 1_000 ? `${Math.round(rounded / 1_000)}k` : rounded.toLocaleString('en-US')
+    return `${compact}${metric.suffix}`
+  })
+  const reduceMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (reduceMotion) {
+      count.set(metric.value)
+      return
+    }
+
+    const controls = animate(count, metric.value, { duration: 1.5, ease: 'easeOut' })
+    return () => controls.stop()
+  }, [count, metric.value, reduceMotion])
+
+  const finalValue = metric.value >= 1_000
+    ? `${Math.round(metric.value / 1_000)}k${metric.suffix}`
+    : `${metric.value.toLocaleString('en-US')}${metric.suffix}`
+
+  return <motion.span aria-label={finalValue}>{display}</motion.span>
+}
 
 export function HeroSection() {
   const metrics = bookifyService.listMetrics()
+  const reduceMotion = useReducedMotion()
 
   return (
-    <section id="top" className="hero-backdrop overflow-hidden pb-24 pt-28 sm:pb-32 sm:pt-36">
+    <section id="top" className="hero-backdrop pb-24 pt-28 sm:pb-32 sm:pt-36">
       <div id="about" className="page-shell grid items-center gap-12 sm:grid-cols-[0.9fr_1.1fr] sm:gap-6 lg:gap-10">
-        <Reveal className="relative z-10">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm">
+        <div className="relative z-10">
+          <Reveal className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm">
             <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[0.65rem] font-bold text-white">#1</span>
-            First Time in <span className="-ml-1 text-brand-700">Algeria</span>
-          </div>
-          <h1 className="max-w-2xl text-display font-semibold leading-[1.07] tracking-[-0.055em] text-neutral-950">
-            Skip The Wait Book Online With{' '}
-            <span className="relative whitespace-nowrap text-brand-600">
-              Bookify
-              <svg
-                aria-hidden="true"
-                className="absolute -bottom-2 left-0 w-full"
-                viewBox="0 0 170 12"
-                fill="none"
-              >
-                <path d="M2 9C45 1 112 1 168 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </span>
-          </h1>
-          <p className="mt-6 max-w-xl leading-7 text-neutral-600">
-            Find trusted barbers, dentists, and private tutors near you. Choose a time that suits you and book your next appointment in just a few taps.
-          </p>
-          <a
-            href="#categories"
-            className="mt-7 inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-brand-700"
-          >
-            Book Today <FaArrowRight aria-hidden="true" className="text-xs" />
-          </a>
+            <FadeText delay={0.05}>First Time in <span className="brand-gradient-text">Algeria</span></FadeText>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h1 className="max-w-2xl text-display font-semibold leading-[1.07] tracking-[-0.055em] text-neutral-950">
+              <FadeText className="block">
+                Skip The Wait Book Online With <span className="brand-gradient-text">Bookify</span>
+              </FadeText>
+            </h1>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <p className="mt-6 max-w-xl leading-7 text-neutral-600">
+              <FadeText className="block">
+                Find trusted barbers, dentists, and private tutors near you. Choose a time that suits you and book your next appointment in just a few taps.
+              </FadeText>
+            </p>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <motion.a
+              href="#categories"
+              whileHover={{ scale: 1.035 }}
+              whileTap={{ scale: 0.98 }}
+              className="brand-gradient mt-7 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-200"
+            >
+              <FadeText>Book Today</FadeText>
+              <FaArrowRight aria-hidden="true" className="text-xs" />
+            </motion.a>
+          </Reveal>
 
           <div className="mt-10 grid max-w-lg grid-cols-4">
-            {metrics.map((metric) => (
-              <div key={metric.label} className="stat-divider px-3 first:pl-0 last:border-0">
-                <p className="text-xl font-semibold leading-tight text-neutral-950 sm:text-2xl">{metric.value}</p>
-                <p className="mt-1 text-xs text-neutral-700 sm:text-sm">{metric.label}</p>
-              </div>
+            {metrics.map((metric, index) => (
+              <Reveal
+                key={metric.label}
+                delay={0.24 + index * 0.06}
+                className="stat-divider px-3 first:pl-0 last:border-0"
+              >
+                <p className="text-xl font-semibold leading-tight text-neutral-950 sm:text-2xl">
+                  <MetricCounter metric={metric} />
+                </p>
+                <p className="mt-1 text-xs text-neutral-700 sm:text-sm">
+                  <FadeText delay={0.05}>{metric.label}</FadeText>
+                </p>
+              </Reveal>
             ))}
           </div>
-        </Reveal>
+        </div>
 
         <Reveal delay={0.12}>
-          <div className="hero-collage" aria-label="Bookify professionals and customers">
+          <div className="hero-collage" role="group" aria-label="Bookify professionals and customers">
             <div className="hero-photo hero-photo-main">
               <img src="/images/big_barber.webp" alt="A barber welcoming a client for a haircut" />
             </div>
-            <div className="hero-photo hero-photo-top">
+            <motion.div
+              className="hero-photo hero-photo-top"
+              animate={reduceMotion ? false : { y: [0, -9, 0] }}
+              transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+            >
               <img src="/images/Primary_dentist.webp" alt="A dentist caring for a patient" />
-            </div>
-            <div className="hero-photo hero-photo-bottom">
+            </motion.div>
+            <motion.div
+              className="hero-photo hero-photo-bottom"
+              animate={reduceMotion ? false : { y: [0, 9, 0] }}
+              transition={{ duration: 6.1, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+            >
               <img src="/images/Teacher.webp" alt="A private tutor helping a student" />
-            </div>
+            </motion.div>
           </div>
         </Reveal>
       </div>

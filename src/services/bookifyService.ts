@@ -29,10 +29,10 @@ const categories: readonly ServiceCategory[] = [
 ]
 
 const metrics: readonly PlatformMetric[] = [
-  { value: '2k+', label: 'Professional' },
-  { value: '10k+', label: 'Customer' },
-  { value: '200', label: 'Partner' },
-  { value: '50', label: 'Location' },
+  { value: 2_000, suffix: '+', label: 'Professional' },
+  { value: 10_000, suffix: '+', label: 'Customer' },
+  { value: 200, suffix: '', label: 'Partner' },
+  { value: 50, suffix: '', label: 'Location' },
 ]
 
 const reviews: readonly CustomerReview[] = [
