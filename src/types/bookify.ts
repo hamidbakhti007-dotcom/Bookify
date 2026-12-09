@@ -111,6 +111,18 @@ export interface ServicePerformanceStat {
   bookings: number
 }
 
+export interface ProviderProfileSettings {
+  fullName: string
+  businessName: string
+  email: string
+  phone: string
+  categoryId: CategoryId | ''
+  breakMinutes: number
+  address: string
+  mapsUrl: string
+  avatar: string
+}
+
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
   listProfessionals(): readonly ProfessionalListing[]
@@ -121,6 +133,8 @@ export interface BookifyService {
   listDashboardBookings(dateIso: string): readonly DashboardBooking[]
   listDashboardServices(): readonly DashboardServiceItem[]
   listServicePerformance(dateIso: string): readonly ServicePerformanceStat[]
+  getProviderProfileSettings(): ProviderProfileSettings
+  listStates(): readonly string[]
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]

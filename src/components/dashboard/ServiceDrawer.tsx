@@ -3,10 +3,9 @@ import { FaXmark } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
 import type { DashboardServiceItem } from '../../types/bookify'
 
-const BREAK_MINUTES = 10
-
 interface ServiceDrawerFormProps {
   editingService: DashboardServiceItem | null
+  breakMinutes: number
   onClose: () => void
   onSubmitService: (payload: {
     id?: string
@@ -19,6 +18,7 @@ interface ServiceDrawerFormProps {
 
 function ServiceDrawerForm({
   editingService,
+  breakMinutes,
   onClose,
   onSubmitService,
 }: ServiceDrawerFormProps) {
@@ -35,7 +35,7 @@ function ServiceDrawerForm({
   const parsedDuration = Number(duration)
   const totalCalendarMinutes =
     duration.trim() !== '' && Number.isFinite(parsedDuration) && parsedDuration > 0
-      ? parsedDuration + BREAK_MINUTES
+      ? parsedDuration + breakMinutes
       : null
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -117,7 +117,7 @@ function ServiceDrawerForm({
             />
           </label>
           <p className="mt-2 text-xs leading-5 text-neutral-500">
-            Break time is {BREAK_MINUTES} min (set in your profile Onboarding).
+            Break time is {breakMinutes} min (set in your profile Onboarding).
             <br />
             {totalCalendarMinutes !== null
               ? `Total calendar time will be ${totalCalendarMinutes} min.`
@@ -154,6 +154,7 @@ function ServiceDrawerForm({
 interface ServiceDrawerProps {
   open: boolean
   editingService: DashboardServiceItem | null
+  breakMinutes?: number
   onClose: () => void
   onSubmitService: (payload: {
     id?: string
@@ -167,6 +168,7 @@ interface ServiceDrawerProps {
 export function ServiceDrawer({
   open,
   editingService,
+  breakMinutes = 10,
   onClose,
   onSubmitService,
 }: ServiceDrawerProps) {
@@ -218,6 +220,7 @@ export function ServiceDrawer({
             <ServiceDrawerForm
               key={editingService?.id ?? 'new-service'}
               editingService={editingService}
+              breakMinutes={breakMinutes}
               onClose={onClose}
               onSubmitService={onSubmitService}
             />

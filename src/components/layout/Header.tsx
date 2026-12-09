@@ -68,8 +68,8 @@ export function Header() {
 
         <div className="hidden items-center gap-2 sm:flex lg:gap-3">
           <motion.a
-            href={sectionHref('categories')}
-            onClick={(event) => handleNavClick(event, sectionHref('categories'))}
+            href="/login"
+            onClick={(event) => handleNavClick(event, '/login')}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -80,8 +80,8 @@ export function Header() {
             Log In
           </motion.a>
           <motion.a
-            href={sectionHref('categories')}
-            onClick={(event) => handleNavClick(event, sectionHref('categories'))}
+            href="/register"
+            onClick={(event) => handleNavClick(event, '/register')}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -126,16 +126,16 @@ export function Header() {
               ))}
               <div className="flex gap-3 border-t border-neutral-200 pt-4">
                 <motion.a
-                  href={sectionHref('categories')}
-                  onClick={(event) => handleNavClick(event, sectionHref('categories'))}
+                  href="/login"
+                  onClick={(event) => handleNavClick(event, '/login')}
                   whileHover={{ scale: 1.035 }}
                   className="brand-gradient rounded-md px-4 py-2 text-sm font-semibold text-white"
                 >
                   Log In
                 </motion.a>
                 <motion.a
-                  href={sectionHref('categories')}
-                  onClick={(event) => handleNavClick(event, sectionHref('categories'))}
+                  href="/register"
+                  onClick={(event) => handleNavClick(event, '/register')}
                   whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
                   className="rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700"
                 >

@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { usePageTransition } from '../components/layout/pageTransitionContext'
 import { DashboardBookings } from '../components/dashboard/DashboardBookings'
+import { DashboardEditProfile } from '../components/dashboard/DashboardEditProfile'
 import { DashboardOverview } from '../components/dashboard/DashboardOverview'
 import { DashboardServices } from '../components/dashboard/DashboardServices'
 import { ServiceDrawer } from '../components/dashboard/ServiceDrawer'
@@ -11,9 +12,10 @@ import type {
   DashboardBooking,
   DashboardBookingStatus,
   DashboardServiceItem,
+  ProviderProfileSettings,
 } from '../types/bookify'
 
-type DashboardSection = 'overview' | 'bookings' | 'services'
+type DashboardSection = 'overview' | 'bookings' | 'services' | 'profile'
 
 const navSections: { id: DashboardSection; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -22,7 +24,9 @@ const navSections: { id: DashboardSection; label: string }[] = [
 ]
 
 function resolveSection(section?: string): DashboardSection {
-  if (section === 'bookings' || section === 'services') return section
+  if (section === 'bookings' || section === 'services' || section === 'profile') {
+    return section
+  }
   return 'overview'
 }
 
@@ -32,6 +36,9 @@ export function ProviderDashboardPage() {
   const { handleLinkClick } = usePageTransition()
 
   const activeSection = resolveSection(section)
+  const [providerProfile, setProviderProfile] = useState<ProviderProfileSettings>(() =>
+    bookifyService.getProviderProfileSettings(),
+  )
   const [selectedDate, setSelectedDate] = useState('2026-12-05')
   const [bookingsByDate, setBookingsByDate] = useState<Record<string, DashboardBooking[]>>(() => ({
     '2026-12-05': [...bookifyService.listDashboardBookings('2026-12-05')],
@@ -111,13 +118,20 @@ export function ProviderDashboardPage() {
         priceAmount: payload.priceAmount,
         currencyLabel: 'DZD',
         durationMinutes: payload.durationMinutes,
-        breakMinutes: 10,
+        breakMinutes: providerProfile.breakMinutes,
       }
       setServices((prev) => [newService, ...prev])
     }
 
     setDrawerOpen(false)
     setEditingService(null)
+  }
+
+  const handleSaveProfile = (nextProfile: ProviderProfileSettings) => {
+    setProviderProfile(nextProfile)
+    setServices((prev) =>
+      prev.map((item) => ({ ...item, breakMinutes: nextProfile.breakMinutes })),
+    )
   }
 
   const switchSection = (nextSection: DashboardSection) => {
@@ -140,13 +154,13 @@ export function ProviderDashboardPage() {
               <p className="mt-0.5 text-xs text-neutral-500">Dashboard</p>
             </div>
 
-            <a
-              href="/profile"
-              onClick={(event) => handleLinkClick(event, '/profile')}
+            <button
+              type="button"
+              onClick={() => switchSection('profile')}
               className="text-xs font-medium text-brand-700 hover:underline lg:hidden"
             >
               Edit Profile
-            </a>
+            </button>
           </div>
 
           <nav
@@ -178,22 +192,28 @@ export function ProviderDashboardPage() {
         <div className="hidden border-t border-neutral-200 pt-4 lg:block">
           <div className="flex items-center gap-3">
             <img
-              src="/images/Support_agent.webp"
-              alt="Omar Said"
+              src={providerProfile.avatar}
+              alt={providerProfile.fullName}
               className="size-10 shrink-0 rounded-full border border-neutral-200 object-cover"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-neutral-900">Omar Said</p>
-              <p className="truncate text-xs text-neutral-500">BrightDental</p>
+              <p className="truncate text-sm font-semibold text-neutral-900">
+                {providerProfile.fullName}
+              </p>
+              <p className="truncate text-xs text-neutral-500">
+                {providerProfile.businessName}
+              </p>
             </div>
           </div>
-          <a
-            href="/profile"
-            onClick={(event) => handleLinkClick(event, '/profile')}
-            className="mt-3 inline-block text-xs font-medium text-brand-700 hover:underline"
+          <button
+            type="button"
+            onClick={() => switchSection('profile')}
+            className={`mt-3 inline-block text-xs font-medium hover:underline ${
+              activeSection === 'profile' ? 'text-brand-800 underline' : 'text-brand-700'
+            }`}
           >
             Edit Profile
-          </a>
+          </button>
         </div>
       </aside>
 
@@ -233,12 +253,20 @@ export function ProviderDashboardPage() {
               onDeleteService={handleDeleteService}
             />
           )}
+
+          {activeSection === 'profile' && (
+            <DashboardEditProfile
+              profile={providerProfile}
+              onSaveProfile={handleSaveProfile}
+            />
+          )}
         </motion.div>
       </main>
 
       <ServiceDrawer
         open={drawerOpen}
         editingService={editingService}
+        breakMinutes={providerProfile.breakMinutes}
         onClose={() => {
           setDrawerOpen(false)
           setEditingService(null)

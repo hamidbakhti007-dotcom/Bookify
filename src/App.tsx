@@ -13,6 +13,8 @@ import { BookingPage } from './pages/BookingPage'
 import { ThankYouPage } from './pages/ThankYouPage'
 import { UserProfilePage } from './pages/UserProfilePage'
 import { ProviderDashboardPage } from './pages/ProviderDashboardPage'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 
 function HomePage() {
   return (
@@ -43,6 +45,8 @@ export default function App() {
             <Route path="/thank-you/:providerId?" element={<ThankYouPage />} />
             <Route path="/profile" element={<UserProfilePage />} />
             <Route path="/dashboard/:section?" element={<ProviderDashboardPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PageTransitionShell>

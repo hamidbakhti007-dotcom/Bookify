@@ -9,6 +9,7 @@ import type {
   FrequentlyAskedQuestion,
   PlatformMetric,
   ProfessionalListing,
+  ProviderProfileSettings,
   ServiceCategory,
   ServicePerformanceStat,
   TimeSlotOption,
@@ -965,6 +966,31 @@ function listServicePerformance(dateIso: string): readonly ServicePerformanceSta
   }))
 }
 
+const defaultProviderProfileSettings: ProviderProfileSettings = {
+  fullName: 'Omar Said',
+  businessName: 'BrightDental',
+  email: 'omar@brightdental.dz',
+  phone: '0554 28 04 70',
+  categoryId: 'dentist',
+  breakMinutes: 10,
+  address: '11 Rue Merzouki, Rue Abdelkrim Seghir, Algiers',
+  mapsUrl: 'https://maps.google.com/?q=BrightDental+Algiers',
+  avatar: '/images/Support_agent.webp',
+}
+
+const algerianStates: readonly string[] = [
+  'Algiers',
+  'Oran',
+  'Blida',
+  'Constantine',
+  'Annaba',
+  'Setif',
+  'Tizi Ouzou',
+  'Bejaia',
+  'Tlemcen',
+  'Batna',
+]
+
 export const bookifyService: BookifyService = {
   listCategories: () => categories,
   listProfessionals: () => professionals,
@@ -975,6 +1001,8 @@ export const bookifyService: BookifyService = {
   listDashboardBookings,
   listDashboardServices: () => dashboardServices,
   listServicePerformance,
+  getProviderProfileSettings: () => defaultProviderProfileSettings,
+  listStates: () => algerianStates,
   listMetrics: () => metrics,
   listReviews: () => reviews,
   listBookingSteps: () => bookingSteps,
