@@ -10,7 +10,7 @@ export function FaqSection() {
   const faqs = bookifyService.listFaqs()
 
   return (
-    <section id="faqs" className="page-shell py-20 sm:py-28">
+    <section id="faqs" className="page-shell py-12 sm:py-16">
       <Reveal className="mb-10 text-center">
         <h2 className="text-section font-medium tracking-[-0.04em] text-neutral-950">
           <FadeText><span className="brand-gradient-text">FAQs</span></FadeText>
@@ -40,7 +40,7 @@ export function FaqSection() {
                     >
                       <FaPlus aria-hidden="true" />
                     </motion.span>
-                    <span className="text-base font-medium sm:text-lg"><FadeText>{faq.question}</FadeText></span>
+                    <span className="text-base font-medium sm:text-lg">{faq.question}</span>
                   </button>
                 </h3>
                 <AnimatePresence initial={false}>

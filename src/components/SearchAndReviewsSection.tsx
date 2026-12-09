@@ -58,7 +58,7 @@ export function SearchAndReviewsSection() {
   }
 
   return (
-    <section className="hero-backdrop pb-24 pt-8 sm:pb-32 sm:pt-12">
+    <section className="hero-backdrop pb-16 pt-6 sm:pb-20 sm:pt-8">
       <div className="page-shell grid items-start gap-12 sm:grid-cols-[1.15fr_0.85fr] sm:gap-6 lg:gap-16">
         <div className="min-w-0 pt-3">
           <Reveal>
@@ -196,9 +196,9 @@ export function SearchAndReviewsSection() {
                   </motion.button>
                 </div>
               </div>
-              <div ref={reviewViewportRef} className="review-viewport px-2 pb-12 pt-3">
+              <div ref={reviewViewportRef} className="review-viewport pb-12 pt-6">
                 <motion.div
-                  className="review-track -mx-2 flex"
+                  className="review-track flex"
                   animate={{ x: -activeReview * sliderMetrics.cardWidth }}
                   transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
                   aria-live="polite"
@@ -206,7 +206,7 @@ export function SearchAndReviewsSection() {
                   {reviews.map((review) => (
                     <article
                       key={review.name}
-                      className="shrink-0 px-2"
+                      className="shrink-0 px-6"
                       style={{ width: sliderMetrics.cardWidth || '100%' }}
                     >
                       <div className="review-card flex h-full min-h-56 flex-col rounded-2xl bg-white p-5 sm:p-6">

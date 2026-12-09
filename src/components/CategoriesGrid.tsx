@@ -8,7 +8,7 @@ export function CategoriesGrid() {
   const categories = bookifyService.listCategories()
 
   return (
-    <section id="categories" className="page-shell py-20 sm:py-28">
+    <section id="categories" className="page-shell py-12 sm:py-16">
       <Reveal className="mb-8">
         <div className="max-w-3xl">
           <h2 className="text-section font-medium leading-tight tracking-[-0.04em] text-neutral-950">

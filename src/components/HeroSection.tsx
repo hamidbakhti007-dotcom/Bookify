@@ -40,7 +40,7 @@ export function HeroSection() {
   const reduceMotion = useReducedMotion()
 
   return (
-    <section id="top" className="hero-backdrop pb-24 pt-28 sm:pb-32 sm:pt-36">
+    <section id="top" className="hero-backdrop pb-16 pt-24 sm:pb-20 sm:pt-28">
       <div id="about" className="page-shell grid items-center gap-12 sm:grid-cols-[0.9fr_1.1fr] sm:gap-6 lg:gap-10">
         <div className="relative z-10">
           <Reveal className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 shadow-sm">
@@ -69,7 +69,7 @@ export function HeroSection() {
               whileTap={{ scale: 0.98 }}
               className="brand-gradient mt-7 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-200"
             >
-              <FadeText>Book Today</FadeText>
+              Book Today
               <FaArrowRight aria-hidden="true" className="text-xs" />
             </motion.a>
           </Reveal>

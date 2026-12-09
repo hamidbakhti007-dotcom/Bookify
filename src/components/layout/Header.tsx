@@ -18,6 +18,9 @@ export function Header() {
       <nav className="page-shell flex h-20 items-center justify-between" aria-label="Main navigation">
         <motion.a
           href="#top"
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           whileHover={{ scale: 1.035 }}
           className="flex items-center"
         >
@@ -40,18 +43,24 @@ export function Header() {
         <div className="hidden items-center gap-2 sm:flex lg:gap-3">
           <motion.a
             href="#categories"
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ scale: 1.035 }}
             whileTap={{ scale: 0.98 }}
             className="brand-gradient rounded-md px-3 py-2.5 text-sm font-semibold text-white lg:px-5"
           >
-            <FadeText>Log In</FadeText>
+            Log In
           </motion.a>
           <motion.a
             href="#categories"
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
             className="rounded-md border border-brand-600 px-3 py-2.5 text-sm font-semibold text-brand-700 lg:px-5"
           >
-            <FadeText>Register</FadeText>
+            Register
           </motion.a>
         </div>
 
@@ -89,14 +98,14 @@ export function Header() {
               ))}
               <div className="flex gap-3 border-t border-neutral-200 pt-4">
                 <motion.a href="#categories" whileHover={{ scale: 1.035 }} className="brand-gradient rounded-md px-4 py-2 text-sm font-semibold text-white">
-                  <FadeText>Log In</FadeText>
+                  Log In
                 </motion.a>
                 <motion.a
                   href="#categories"
                   whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
                   className="rounded-md border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700"
                 >
-                  <FadeText>Register</FadeText>
+                  Register
                 </motion.a>
               </div>
             </div>

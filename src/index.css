@@ -190,13 +190,12 @@ input:focus-visible {
 }
 
 .review-viewport {
-  clip-path: inset(-2rem 0 -3rem);
   overflow-x: clip;
   overflow-y: visible;
 }
 
 .review-card {
-  box-shadow: 0 1rem 2rem color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+  box-shadow: 0 0.75rem 1.25rem color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
 }
 
 .category-photo {

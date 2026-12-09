@@ -87,7 +87,7 @@ export function HowItWorks() {
   })
 
   return (
-    <section ref={sectionRef} id="how-it-works" className="page-shell py-16 sm:py-24">
+    <section ref={sectionRef} id="how-it-works" className="page-shell py-12 sm:py-16">
       <Reveal className="text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">
           <FadeText>Simple from start to finish</FadeText>
