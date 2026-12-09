@@ -3,10 +3,14 @@ import type {
   BookingHistoryItem,
   BookingStep,
   CustomerReview,
+  DashboardBooking,
+  DashboardBookingStatus,
+  DashboardServiceItem,
   FrequentlyAskedQuestion,
   PlatformMetric,
   ProfessionalListing,
   ServiceCategory,
+  ServicePerformanceStat,
   TimeSlotOption,
   UserProfileData,
 } from '../types/bookify'
@@ -780,6 +784,187 @@ const bookingHistory: readonly BookingHistoryItem[] = [
   },
 ]
 
+const dashboardServices: readonly DashboardServiceItem[] = [
+  {
+    id: 'srv-root-canal',
+    name: 'Root Canal Treatment',
+    description: 'Effective and comfortable treatment to save damaged teeth.',
+    priceAmount: 120,
+    currencyLabel: 'DZD',
+    durationMinutes: 45,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-whitening',
+    name: 'Teeth Whitening',
+    description: 'Professional whitening for a brighter, more confident smile.',
+    priceAmount: 150,
+    currencyLabel: 'DZD',
+    durationMinutes: 60,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-consultation',
+    name: 'Dental Consultation',
+    description: 'A complete oral health check and personalised advice.',
+    priceAmount: 60,
+    currencyLabel: 'DZD',
+    durationMinutes: 30,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-cleaning',
+    name: 'Dental Cleaning',
+    description: 'Gentle scaling and polishing for healthier teeth and gums.',
+    priceAmount: 80,
+    currencyLabel: 'DZD',
+    durationMinutes: 30,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-filling',
+    name: 'Dental Filling',
+    description: 'Restore damaged teeth with a natural-looking filling.',
+    priceAmount: 100,
+    currencyLabel: 'DZD',
+    durationMinutes: 40,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-bonding',
+    name: 'Composite Bonding',
+    description: 'Smooth resin contouring to fix chipped or uneven tooth edges.',
+    priceAmount: 110,
+    currencyLabel: 'DZD',
+    durationMinutes: 40,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-extraction',
+    name: 'Wisdom Extraction',
+    description: 'Safe, comfortable extraction with local anesthesia and follow-up.',
+    priceAmount: 140,
+    currencyLabel: 'DZD',
+    durationMinutes: 50,
+    breakMinutes: 10,
+  },
+  {
+    id: 'srv-crown',
+    name: 'Ceramic Crown',
+    description: 'Custom-fitted porcelain crown designed to match natural enamel.',
+    priceAmount: 260,
+    currencyLabel: 'DZD',
+    durationMinutes: 60,
+    breakMinutes: 10,
+  },
+]
+
+const dashboardCustomerPool = [
+  { name: 'Amir K.', avatar: '/images/Support_agent.webp', phone: '0551 23 45 67' },
+  { name: 'Sarah B.', avatar: '/images/Women_phone.webp', phone: '0551 23 45 67' },
+  { name: 'Amar R.', avatar: '/images/big_barber.webp', phone: '0551 23 45 67' },
+  { name: 'Lina M.', avatar: '/images/Teacher.webp', phone: '0551 23 45 67' },
+  { name: 'Yacine H.', avatar: '/images/Support_agent.webp', phone: '0551 23 45 67' },
+  { name: 'Nadia Z.', avatar: '/images/Women_phone.webp', phone: '0554 81 19 42' },
+  { name: 'Karim T.', avatar: '/images/big_barber.webp', phone: '0560 44 21 09' },
+  { name: 'Ines D.', avatar: '/images/Teacher.webp', phone: '0557 39 82 14' },
+  { name: 'Walid M.', avatar: '/images/Support_agent.webp', phone: '0552 67 04 38' },
+  { name: 'Meriem S.', avatar: '/images/Women_phone.webp', phone: '0561 95 73 20' },
+] as const
+
+const dashboardTimePool = [
+  '10:00 AM',
+  '11:30 AM',
+  '12:30 PM',
+  '09:00 AM',
+  '09:30 AM',
+  '01:00 PM',
+  '02:00 PM',
+  '03:30 PM',
+  '04:30 PM',
+  '05:30 PM',
+  '06:30 PM',
+  '08:00 AM',
+] as const
+
+// 24 bookings matching 4 Pending, 8 Confirmed, 2 In Progress, 9 Done, 1 Not Show
+const defaultStatusSequence: readonly DashboardBookingStatus[] = [
+  'pending',
+  'confirmed',
+  'in_progress',
+  'done',
+  'not_show',
+  'pending',
+  'pending',
+  'pending',
+  'confirmed',
+  'confirmed',
+  'confirmed',
+  'confirmed',
+  'confirmed',
+  'confirmed',
+  'confirmed',
+  'in_progress',
+  'done',
+  'done',
+  'done',
+  'done',
+  'done',
+  'done',
+  'done',
+  'done',
+]
+
+function listDashboardBookings(dateIso: string): readonly DashboardBooking[] {
+  const seed = [...dateIso].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  const isDefaultDate = dateIso === '2026-12-05'
+  const total = isDefaultDate ? 24 : 14 + (seed % 9)
+
+  return Array.from({ length: total }, (_, index) => {
+    const customer = isDefaultDate
+      ? dashboardCustomerPool[index % dashboardCustomerPool.length]
+      : dashboardCustomerPool[(index + seed) % dashboardCustomerPool.length]
+    const service = isDefaultDate
+      ? dashboardServices[index % 5]
+      : dashboardServices[(index + seed) % dashboardServices.length]
+    const status = isDefaultDate
+      ? defaultStatusSequence[index]
+      : defaultStatusSequence[(index + seed) % defaultStatusSequence.length]
+
+    return {
+      id: `${dateIso}-bk-${index + 1}`,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      customerAvatar: customer.avatar,
+      serviceName: service.name,
+      price: `${service.priceAmount} ${service.currencyLabel}`,
+      time: dashboardTimePool[index % dashboardTimePool.length],
+      durationMinutes: service.durationMinutes,
+      status,
+      dateIso,
+    }
+  })
+}
+
+function listServicePerformance(dateIso: string): readonly ServicePerformanceStat[] {
+  if (dateIso === '2026-12-05') {
+    return [
+      { name: 'Root Canal', bookings: 8 },
+      { name: 'Whitening', bookings: 6 },
+      { name: 'Consultation', bookings: 5 },
+      { name: 'Cleaning', bookings: 3 },
+      { name: 'Filling', bookings: 2 },
+    ]
+  }
+
+  const seed = [...dateIso].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  const names = ['Root Canal', 'Whitening', 'Consultation', 'Cleaning', 'Filling']
+  return names.map((name, index) => ({
+    name,
+    bookings: Math.max(1, 7 - index - ((seed + index) % 2)),
+  }))
+}
+
 export const bookifyService: BookifyService = {
   listCategories: () => categories,
   listProfessionals: () => professionals,
@@ -787,6 +972,9 @@ export const bookifyService: BookifyService = {
   listTimeSlots,
   getUserProfile: () => defaultUserProfile,
   listBookingHistory: () => bookingHistory,
+  listDashboardBookings,
+  listDashboardServices: () => dashboardServices,
+  listServicePerformance,
   listMetrics: () => metrics,
   listReviews: () => reviews,
   listBookingSteps: () => bookingSteps,

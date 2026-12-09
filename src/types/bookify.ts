@@ -76,6 +76,41 @@ export interface BookingHistoryItem {
   price: string
 }
 
+export type DashboardBookingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'in_progress'
+  | 'done'
+  | 'not_show'
+
+export interface DashboardBooking {
+  id: string
+  customerName: string
+  customerPhone: string
+  customerAvatar: string
+  serviceName: string
+  price: string
+  time: string
+  durationMinutes: number
+  status: DashboardBookingStatus
+  dateIso: string
+}
+
+export interface DashboardServiceItem {
+  id: string
+  name: string
+  description: string
+  priceAmount: number
+  currencyLabel: string
+  durationMinutes: number
+  breakMinutes: number
+}
+
+export interface ServicePerformanceStat {
+  name: string
+  bookings: number
+}
+
 export interface BookifyService {
   listCategories(): readonly ServiceCategory[]
   listProfessionals(): readonly ProfessionalListing[]
@@ -83,6 +118,9 @@ export interface BookifyService {
   listTimeSlots(providerId: string, dateIso: string): readonly TimeSlotOption[]
   getUserProfile(): UserProfileData
   listBookingHistory(): readonly BookingHistoryItem[]
+  listDashboardBookings(dateIso: string): readonly DashboardBooking[]
+  listDashboardServices(): readonly DashboardServiceItem[]
+  listServicePerformance(dateIso: string): readonly ServicePerformanceStat[]
   listMetrics(): readonly PlatformMetric[]
   listReviews(): readonly CustomerReview[]
   listBookingSteps(): readonly BookingStep[]

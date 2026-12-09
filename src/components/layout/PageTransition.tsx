@@ -162,10 +162,11 @@ export function PageTransitionShell({ children }: PropsWithChildren) {
   const { isTransitioning } = usePageTransition()
   const location = useLocation()
   const reduceMotion = useReducedMotion() ?? false
+  const pageKey = location.pathname.startsWith('/dashboard') ? '/dashboard' : location.pathname
 
   return (
     <motion.div
-      key={location.pathname}
+      key={pageKey}
       initial={reduceMotion ? false : { opacity: 0, y: 20 }}
       animate={
         reduceMotion

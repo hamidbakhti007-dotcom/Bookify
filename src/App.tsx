@@ -12,6 +12,7 @@ import { ProviderProfilePage } from './pages/ProviderProfilePage'
 import { BookingPage } from './pages/BookingPage'
 import { ThankYouPage } from './pages/ThankYouPage'
 import { UserProfilePage } from './pages/UserProfilePage'
+import { ProviderDashboardPage } from './pages/ProviderDashboardPage'
 
 function HomePage() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/book/:providerId/:serviceId?" element={<BookingPage />} />
             <Route path="/thank-you/:providerId?" element={<ThankYouPage />} />
             <Route path="/profile" element={<UserProfilePage />} />
+            <Route path="/dashboard/:section?" element={<ProviderDashboardPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PageTransitionShell>
