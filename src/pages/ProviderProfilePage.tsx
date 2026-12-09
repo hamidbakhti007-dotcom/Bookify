@@ -10,7 +10,7 @@ import { Pagination } from '../components/discovery/Pagination'
 import { ServiceCard } from '../components/discovery/ServiceCard'
 import { bookifyService } from '../services/bookifyService'
 
-const pageSize = 1
+const pageSize = 3
 
 export function ProviderProfilePage() {
   const { providerId } = useParams<{ providerId: string }>()
