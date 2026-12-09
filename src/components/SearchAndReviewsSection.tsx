@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FaCheck, FaChalkboardUser, FaMagnifyingGlass, FaStar, FaTooth, FaScissors } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
 import { AnimatePresence, motion } from 'motion/react'
@@ -19,12 +19,33 @@ export function SearchAndReviewsSection() {
   const [search, setSearch] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [activeReview, setActiveReview] = useState(0)
+  const [sliderMetrics, setSliderMetrics] = useState({ cardWidth: 0, visibleCards: 1 })
+  const reviewViewportRef = useRef<HTMLDivElement>(null)
   const categories = bookifyService.listCategories()
   const searchCategories = (['barber', 'dentist', 'teacher'] as const)
     .map((id) => categories.find((category) => category.id === id))
     .filter((category): category is ServiceCategory => category !== undefined)
   const reviews = bookifyService.listReviews()
-  const lastReview = Math.max(0, reviews.length - 2)
+
+  useEffect(() => {
+    const viewport = reviewViewportRef.current
+    if (!viewport) return
+
+    const updateSliderMetrics = () => {
+      const visibleCards = window.matchMedia('(min-width: 1024px)').matches ? 2 : 1
+      setSliderMetrics({
+        cardWidth: viewport.clientWidth / visibleCards,
+        visibleCards,
+      })
+      setActiveReview((current) => Math.min(current, Math.max(0, reviews.length - visibleCards)))
+    }
+
+    updateSliderMetrics()
+    window.addEventListener('resize', updateSliderMetrics)
+    return () => window.removeEventListener('resize', updateSliderMetrics)
+  }, [reviews.length])
+
+  const lastReview = Math.max(0, reviews.length - sliderMetrics.visibleCards)
 
   function chooseCategory(name: string) {
     setSearch(name)
@@ -175,15 +196,19 @@ export function SearchAndReviewsSection() {
                   </motion.button>
                 </div>
               </div>
-              <div className="overflow-x-clip overflow-y-visible px-2 pb-10 pt-3">
+              <div ref={reviewViewportRef} className="review-viewport px-2 pb-12 pt-3">
                 <motion.div
                   className="review-track -mx-2 flex"
-                  animate={{ x: `-${activeReview * 50}%` }}
-                  transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ x: -activeReview * sliderMetrics.cardWidth }}
+                  transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
                   aria-live="polite"
                 >
                   {reviews.map((review) => (
-                    <article key={review.name} className="w-1/2 shrink-0 px-2">
+                    <article
+                      key={review.name}
+                      className="shrink-0 px-2"
+                      style={{ width: sliderMetrics.cardWidth || '100%' }}
+                    >
                       <div className="review-card flex h-full min-h-56 flex-col rounded-2xl bg-white p-5 sm:p-6">
                         <div className="flex gap-1 text-warning-500" aria-label={`${review.rating} out of 5 stars`}>
                           {Array.from({ length: review.rating }, (_, index) => (

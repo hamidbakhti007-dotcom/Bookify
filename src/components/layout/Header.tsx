@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FaBars, FaXmark } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
-import { FadeText } from './FadeText'
+import { FadeText } from '../FadeText'
 
 const links = [
   { label: 'About Us', href: '#about' },
@@ -10,7 +10,7 @@ const links = [
   { label: 'FAQs', href: '#faqs' },
 ]
 
-export function Navbar() {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (

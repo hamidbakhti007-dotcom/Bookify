@@ -1,16 +1,93 @@
+import { useRef } from 'react'
 import { FaCalendarDays, FaCircleCheck, FaMagnifyingGlass, FaPhone } from 'react-icons/fa6'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { bookifyService } from '../services/bookifyService'
+import type { BookingStep } from '../types/bookify'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 
 const stepIcons = [FaMagnifyingGlass, FaCalendarDays, FaPhone, FaCircleCheck]
+const connectorDotCount = 28
 
-export function HowItWorks() {
-  const steps = bookifyService.listBookingSteps()
+interface FlowDotProps {
+  progress: MotionValue<number>
+  index: number
+  reducedMotion: boolean
+}
+
+function FlowDot({ progress, index, reducedMotion }: FlowDotProps) {
+  const pulse = useTransform(progress, (value) => {
+    const activeDot = value * (connectorDotCount - 1)
+    return Math.max(0, 1 - Math.abs(activeDot - index) / 2.5)
+  })
+  const scale = useTransform(pulse, (value) => reducedMotion ? 1 : 0.72 + value * 0.85)
+  const opacity = useTransform(pulse, (value) => reducedMotion ? 0.8 : 0.35 + value * 0.65)
+  const backgroundColor = useTransform(pulse, (value) => (
+    value > 0.12 ? 'var(--color-brand-700)' : 'var(--color-brand-300)'
+  ))
 
   return (
-    <section id="how-it-works" className="page-shell py-16 sm:py-24">
+    <motion.span
+      aria-hidden="true"
+      className="flow-dot"
+      style={{ scale, opacity, backgroundColor }}
+    />
+  )
+}
+
+interface FlowStepProps {
+  step: BookingStep
+  index: number
+  total: number
+  progress: MotionValue<number>
+  reducedMotion: boolean
+}
+
+function FlowStep({ step, index, total, progress, reducedMotion }: FlowStepProps) {
+  const Icon = stepIcons[index]
+  const position = index / (total - 1)
+  const scale = useTransform(progress, (value) => {
+    if (reducedMotion) return 1
+    const distance = Math.abs(value - position)
+    return 1 + Math.max(0, 0.16 - distance * 0.48)
+  })
+  const backgroundColor = useTransform(progress, (value) => (
+    Math.abs(value - position) < 0.18
+      ? 'var(--color-brand-700)'
+      : 'var(--color-brand-500)'
+  ))
+
+  return (
+    <Reveal className="process-step">
+      <motion.div
+        className="process-icon text-2xl text-white"
+        style={{ scale, backgroundColor }}
+      >
+        <Icon aria-hidden="true" />
+      </motion.div>
+      <div className="process-copy">
+        <h3 className="font-semibold text-neutral-900">
+          <FadeText>{step.title}</FadeText>
+        </h3>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-neutral-600">
+          <FadeText>{step.description}</FadeText>
+        </p>
+      </div>
+    </Reveal>
+  )
+}
+
+export function HowItWorks() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const steps = bookifyService.listBookingSteps()
+  const reducedMotion = useReducedMotion() ?? false
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 0.82', 'end 0.22'],
+  })
+
+  return (
+    <section ref={sectionRef} id="how-it-works" className="page-shell py-16 sm:py-24">
       <Reveal className="text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">
           <FadeText>Simple from start to finish</FadeText>
@@ -20,25 +97,27 @@ export function HowItWorks() {
         </h2>
       </Reveal>
 
-      <div className="relative mt-12 grid gap-9 sm:mt-16 sm:grid-cols-4 sm:gap-3">
-        <div aria-hidden="true" className="step-connector absolute left-[12%] right-[12%] top-8 hidden sm:block" />
-        {steps.map((step, index) => {
-          const Icon = stepIcons[index]
-          return (
-            <Reveal key={step.title} delay={index * 0.08} className="relative z-10 text-center">
-              <motion.div
-                whileHover={{ scale: 1.06 }}
-                className="mx-auto grid h-16 w-16 place-items-center rounded-full brand-gradient text-2xl text-white shadow-lg shadow-brand-200"
-              >
-                <Icon aria-hidden="true" />
-              </motion.div>
-              <h3 className="mt-5 font-semibold text-neutral-900"><FadeText>{step.title}</FadeText></h3>
-              <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-neutral-600">
-                <FadeText>{step.description}</FadeText>
-              </p>
-            </Reveal>
-          )
-        })}
+      <div className="how-flow mt-12 sm:mt-16">
+        <div aria-hidden="true" className="flow-connectors">
+          {Array.from({ length: connectorDotCount }, (_, index) => (
+            <FlowDot
+              key={index}
+              index={index}
+              progress={scrollYProgress}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+        </div>
+        {steps.map((step, index) => (
+          <FlowStep
+            key={step.title}
+            step={step}
+            index={index}
+            total={steps.length}
+            progress={scrollYProgress}
+            reducedMotion={reducedMotion}
+          />
+        ))}
       </div>
     </section>
   )

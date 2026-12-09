@@ -21,7 +21,10 @@ function MetricCounter({ metric }: { metric: PlatformMetric }) {
       return
     }
 
-    const controls = animate(count, metric.value, { duration: 1.5, ease: 'easeOut' })
+    const controls = animate(count, metric.value, {
+      duration: 2.1,
+      ease: [0.16, 1, 0.3, 1],
+    })
     return () => controls.stop()
   }, [count, metric.value, reduceMotion])
 
@@ -44,13 +47,14 @@ export function HeroSection() {
             <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[0.65rem] font-bold text-white">#1</span>
             <FadeText delay={0.05}>First Time in <span className="brand-gradient-text">Algeria</span></FadeText>
           </Reveal>
-          <Reveal delay={0.08}>
-            <h1 className="max-w-2xl text-display font-semibold leading-[1.07] tracking-[-0.055em] text-neutral-950">
-              <FadeText className="block">
-                Skip The Wait Book Online With <span className="brand-gradient-text">Bookify</span>
-              </FadeText>
-            </h1>
-          </Reveal>
+          <motion.h1
+            initial={reduceMotion ? false : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+            animate={{ opacity: 1, clipPath: 'inset(0 0 0 0)' }}
+            transition={{ duration: 0.92, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl text-display font-semibold leading-[1.07] tracking-[-0.055em] text-neutral-950"
+          >
+            Skip The Wait Book Online With <span className="brand-gradient-text">Bookify</span>
+          </motion.h1>
           <Reveal delay={0.14}>
             <p className="mt-6 max-w-xl leading-7 text-neutral-600">
               <FadeText className="block">

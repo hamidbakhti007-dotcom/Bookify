@@ -1,15 +1,15 @@
 import { CategoriesGrid } from './components/CategoriesGrid'
 import { FaqSection } from './components/FaqSection'
-import { FooterWordmark } from './components/FooterWordmark'
 import { HeroSection } from './components/HeroSection'
 import { HowItWorks } from './components/HowItWorks'
-import { Navbar } from './components/Navbar'
+import { Footer } from './components/layout/Footer'
+import { Header } from './components/layout/Header'
 import { SearchAndReviewsSection } from './components/SearchAndReviewsSection'
 
 function App() {
   return (
     <>
-      <Navbar />
+      <Header />
       <main>
         <HeroSection />
         <SearchAndReviewsSection />
@@ -17,7 +17,7 @@ function App() {
         <HowItWorks />
         <FaqSection />
       </main>
-      <FooterWordmark />
+      <Footer />
     </>
   )
 }
