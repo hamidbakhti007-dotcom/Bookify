@@ -10,6 +10,17 @@ import { useAuth } from '../../components/layout/authContext'
 import { usePageTransition } from '../../components/layout/pageTransitionContext'
 import { fetchMockDb } from '../../mockData'
 
+function normalizeStates(items) {
+  return (items || []).map((item) => {
+    const name = typeof item === 'string' ? item : item.name
+    const available =
+      typeof item === 'string'
+        ? name.toLowerCase() === 'algiers'
+        : (item.available ?? name.toLowerCase() === 'algiers')
+    return { name, available }
+  })
+}
+
 export function RegisterPage() {
   const { login } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
@@ -35,13 +46,14 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   const fileInputRef = useRef(null)
-  const resolvedState = stateName || states[0] || 'Algiers'
+  const firstAvailableState = states.find((item) => item.available)?.name
+  const resolvedState = stateName || firstAvailableState || 'Algiers'
 
   const getStates = async () => {
     try {
       if (!import.meta.env.VITE_SERVER_URL) {
         const db = await fetchMockDb()
-        setStates((db.states || []).map((item) => (typeof item === 'string' ? item : item.name)))
+        setStates(normalizeStates(db.states))
         return true
       }
 
@@ -51,7 +63,7 @@ export function RegisterPage() {
       const data = await response.json()
       if (!response.ok) return false
 
-      setStates(data.map((item) => (typeof item === 'string' ? item : item.name)))
+      setStates(normalizeStates(data))
       return true
     } catch {
       return false
@@ -302,8 +314,12 @@ export function RegisterPage() {
                   className={authInputClass}
                 >
                   {states.map((wilaya) => (
-                    <option key={wilaya} value={wilaya}>
-                      {wilaya}
+                    <option
+                      key={wilaya.name}
+                      value={wilaya.name}
+                      disabled={!wilaya.available}
+                    >
+                      {wilaya.name}
                     </option>
                   ))}
                 </select>

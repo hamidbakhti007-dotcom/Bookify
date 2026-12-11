@@ -643,16 +643,16 @@
     { "id": "slot-2100", "time": "09:00 PM" }
   ],
   "states": [
-    { "id": "algiers", "name": "Algiers" },
-    { "id": "oran", "name": "Oran" },
-    { "id": "blida", "name": "Blida" },
-    { "id": "constantine", "name": "Constantine" },
-    { "id": "annaba", "name": "Annaba" },
-    { "id": "setif", "name": "Setif" },
-    { "id": "tizi-ouzou", "name": "Tizi Ouzou" },
-    { "id": "bejaia", "name": "Bejaia" },
-    { "id": "tlemcen", "name": "Tlemcen" },
-    { "id": "batna", "name": "Batna" }
+    { "id": "algiers", "name": "Algiers", "available": true },
+    { "id": "oran", "name": "Oran", "available": false },
+    { "id": "blida", "name": "Blida", "available": false },
+    { "id": "constantine", "name": "Constantine", "available": false },
+    { "id": "annaba", "name": "Annaba", "available": false },
+    { "id": "setif", "name": "Setif", "available": false },
+    { "id": "tizi-ouzou", "name": "Tizi Ouzou", "available": false },
+    { "id": "bejaia", "name": "Bejaia", "available": false },
+    { "id": "tlemcen", "name": "Tlemcen", "available": false },
+    { "id": "batna", "name": "Batna", "available": false }
   ],
   "userProfile": {
     "username": "",
