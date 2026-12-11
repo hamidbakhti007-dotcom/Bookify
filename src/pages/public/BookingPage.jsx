@@ -1,13 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { FaArrowLeft, FaCalendarDays, FaCheck, FaLocationDot, FaRegClock } from 'react-icons/fa6'
 import { useParams } from 'react-router-dom'
-import { Header } from '../components/layout/Header'
-import { Footer } from '../components/layout/Footer'
-import { usePageTransition } from '../components/layout/pageTransitionContext'
-import { BookingCalendar } from '../components/booking/BookingCalendar'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { usePageTransition } from '../../components/layout/pageTransitionContext'
+import { BookingCalendar } from '../../components/booking/BookingCalendar'
+import { buildMockTimeSlots, fetchMockDb } from '../../mockData'
 
 const DEFAULT_YEAR = 2026
 const DEFAULT_MONTH = 11
@@ -30,14 +27,42 @@ function BookingCardFlow({ provider, initialService }) {
   const [viewYear, setViewYear] = useState(DEFAULT_YEAR)
   const [viewMonth, setViewMonth] = useState(DEFAULT_MONTH)
   const [selectedDate, setSelectedDate] = useState(DEFAULT_DATE_ISO)
+  const [slots, setSlots] = useState([])
   const [selectedTime, setSelectedTime] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const fetchSlots = useCallback(
-    () => bookifyService.listTimeSlots(provider.id, selectedDate),
-    [provider.id, selectedDate],
-  )
-  const [slots] = useAsyncData(fetchSlots, [])
+  const getTimeSlots = async (id, dateIso) => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setSlots(buildMockTimeSlots(db, id, dateIso))
+        return true
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SERVER_URL}/time_slots.php?provider_id=${encodeURIComponent(id)}&date=${encodeURIComponent(dateIso)}`,
+        {
+          credentials: 'include',
+        },
+      )
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setSlots(data)
+      return true
+    } catch {
+      setSlots([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadSlots = async () => {
+      await getTimeSlots(provider.id, selectedDate)
+    }
+
+    loadSlots()
+  }, [provider.id, selectedDate])
 
   const firstAvailableSlot = slots.find((slot) => slot.available)?.time ?? slots[0]?.time ?? ''
   const selectedService =
@@ -53,16 +78,32 @@ function BookingCardFlow({ provider, initialService }) {
     setViewMonth(month)
   }
 
-  const handleConfirmBooking = async () => {
+  const createBooking = async () => {
     setSubmitting(true)
     try {
-      await bookifyService.createBooking({
-        providerId: provider.id,
-        serviceId: selectedService.id,
-        dateIso: selectedDate,
+      const payload = {
+        provider_id: provider.id,
+        service_id: selectedService.id,
+        date: selectedDate,
         time: activeTime,
-      })
+      }
+
+      if (import.meta.env.VITE_SERVER_URL) {
+        const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/bookings.php`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        })
+        if (!response.ok) {
+          return false
+        }
+      }
+
       navigateTo(`/thank-you/${provider.id}`)
+      return true
     } finally {
       setSubmitting(false)
     }
@@ -294,7 +335,7 @@ function BookingCardFlow({ provider, initialService }) {
             <motion.button
               type="button"
               disabled={submitting}
-              onClick={handleConfirmBooking}
+              onClick={createBooking}
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               className="brand-gradient flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
@@ -311,54 +352,85 @@ function BookingCardFlow({ provider, initialService }) {
 export function BookingPage() {
   const { providerId, serviceId } = useParams()
   const { handleLinkClick } = usePageTransition()
+  const [loading, setLoading] = useState(true)
+  const [provider, setProvider] = useState(null)
 
-  const fetchProvider = useCallback(async () => {
-    if (!providerId) return { status: 'ready', provider: null }
-    const provider = await bookifyService.getProfessionalById(providerId)
-    return { status: 'ready', provider: provider || null }
+  const getProfessionalDetails = async (id) => {
+    try {
+      if (!id) {
+        setProvider(null)
+        return false
+      }
+
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        const match = db.professionals.find((item) => item.id === id) || null
+        setProvider(match)
+        return true
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SERVER_URL}/professionals.php?id=${encodeURIComponent(id)}`,
+        {
+          credentials: 'include',
+        },
+      )
+      const data = await response.json()
+      if (!response.ok) {
+        setProvider(null)
+        return false
+      }
+
+      setProvider(data)
+      return true
+    } catch {
+      setProvider(null)
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await getProfessionalDetails(providerId)
+      setLoading(false)
+    }
+
+    loadEverything()
   }, [providerId])
 
-  const [{ status, provider }] = useAsyncData(fetchProvider, {
-    status: 'loading',
-    provider: null,
-  })
   const initialService =
     provider?.services.find((service) => service.id === serviceId) ?? provider?.services[0]
 
   return (
-    <>
-      <Header />
-      <main id="top" className="booking-backdrop pb-12 pt-28 sm:pb-16 sm:pt-36">
-        <div className="page-shell">
-          {status === 'loading' ? (
-            <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-2xl bg-white/80" />
-          ) : provider && initialService ? (
-            <BookingCardFlow
-              key={`${provider.id}-${initialService.id}`}
-              provider={provider}
-              initialService={initialService}
-            />
-          ) : (
-            <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
-              <h1 className="text-xl font-semibold text-neutral-900">Service not found</h1>
-              <p className="mt-2 text-sm text-neutral-600">
-                Choose a professional and service to start your appointment booking.
-              </p>
-              <motion.a
-                href="/discover"
-                onClick={(event) => handleLinkClick(event, '/discover')}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="brand-gradient mt-6 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
-              >
-                <FaArrowLeft aria-hidden="true" className="size-3.5" />
-                Back to Discover
-              </motion.a>
-            </div>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </>
+    <main id="top" className="booking-backdrop pb-12 pt-28 sm:pb-16 sm:pt-36">
+      <div className="page-shell">
+        {loading ? (
+          <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-2xl bg-white/80" />
+        ) : provider && initialService ? (
+          <BookingCardFlow
+            key={`${provider.id}-${initialService.id}`}
+            provider={provider}
+            initialService={initialService}
+          />
+        ) : (
+          <div className="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+            <h1 className="text-xl font-semibold text-neutral-900">Service not found</h1>
+            <p className="mt-2 text-sm text-neutral-600">
+              Choose a professional and service to start your appointment booking.
+            </p>
+            <motion.a
+              href="/discover"
+              onClick={(event) => handleLinkClick(event, '/discover')}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="brand-gradient mt-6 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              <FaArrowLeft aria-hidden="true" className="size-3.5" />
+              Back to Discover
+            </motion.a>
+          </div>
+        )}
+      </div>
+    </main>
   )
 }

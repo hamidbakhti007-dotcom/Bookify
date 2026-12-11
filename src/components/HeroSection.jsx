@@ -1,8 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FaArrowRight } from 'react-icons/fa6'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 import { usePageTransition } from './layout/pageTransitionContext'
@@ -37,9 +36,39 @@ function MetricCounter({ metric }) {
 }
 
 export function HeroSection() {
-  const [metrics] = useAsyncData(bookifyService.listMetrics, [])
+  const [metrics, setMetrics] = useState([])
   const reduceMotion = useReducedMotion()
   const { handleLinkClick } = usePageTransition()
+
+  const getMetrics = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setMetrics(db.metrics || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/metrics.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setMetrics(data)
+      return true
+    } catch {
+      setMetrics([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await getMetrics()
+    }
+
+    loadEverything()
+  }, [])
 
   return (
     <section id="top" className="hero-backdrop pb-16 pt-24 sm:pb-20 sm:pt-28">

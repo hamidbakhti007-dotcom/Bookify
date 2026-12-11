@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FaCheck, FaChalkboardUser, FaMagnifyingGlass, FaTooth, FaScissors } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 import { ReviewsSlider } from './ReviewsSlider'
@@ -18,8 +17,60 @@ const trustPoints = ['No Waiting', 'Everything Done On Your Phone', 'Trusted Loc
 export function SearchAndReviewsSection() {
   const [search, setSearch] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [categories] = useAsyncData(bookifyService.listCategories, [])
-  const [reviews] = useAsyncData(bookifyService.listReviews, [])
+  const [categories, setCategories] = useState([])
+  const [reviews, setReviews] = useState([])
+
+  const getCategories = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setCategories(db.categories || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/categories.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setCategories(data)
+      return true
+    } catch {
+      setCategories([])
+      return false
+    }
+  }
+
+  const getReviews = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setReviews(db.reviews || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/reviews.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setReviews(data)
+      return true
+    } catch {
+      setReviews([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await Promise.all([getCategories(), getReviews()])
+    }
+
+    loadEverything()
+  }, [])
 
   const searchCategories = ['barber', 'dentist', 'teacher']
     .map((id) => categories.find((category) => category.id === id))

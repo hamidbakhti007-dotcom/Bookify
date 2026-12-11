@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Header } from '../components/layout/Header'
-import { Footer } from '../components/layout/Footer'
-import { useAuth } from '../components/layout/authContext'
-import { usePageTransition } from '../components/layout/pageTransitionContext'
-import { Pagination } from '../components/discovery/Pagination'
-import { paginateItems } from '../components/discovery/paginationUtils'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { useAuth } from '../../components/layout/authContext'
+import { usePageTransition } from '../../components/layout/pageTransitionContext'
+import { Pagination } from '../../components/discovery/Pagination'
+import { paginateItems } from '../../components/discovery/paginationUtils'
+import { fetchMockDb } from '../../mockData'
 
 const inputClass =
   'mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400'
@@ -104,6 +101,32 @@ function UserProfileForm({ initialProfile, user, onUpdateAuthUser }) {
     setStatusMessage({ type: 'neutral', text: 'Review your details before saving.' })
   }
 
+  const updateUserProfile = async (nextProfile) => {
+    if (!import.meta.env.VITE_SERVER_URL) {
+      return true
+    }
+
+    const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/user_profile.php`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(nextProfile),
+    })
+    const data = await response.json()
+
+    if (!response.ok) {
+      setStatusMessage({
+        type: 'error',
+        text: data.error || 'Could not update profile.',
+      })
+      return false
+    }
+
+    return true
+  }
+
   const handleSave = async (event) => {
     event.preventDefault()
 
@@ -130,8 +153,12 @@ function UserProfileForm({ initialProfile, user, onUpdateAuthUser }) {
       phone: phone.trim(),
       email: email.trim(),
       avatar: avatarUrl,
+      ...(wantsPasswordChange ? { currentPassword, newPassword } : {}),
     }
-    await bookifyService.updateUserProfile(nextProfile)
+
+    const updated = await updateUserProfile(nextProfile)
+    if (!updated) return
+
     setSavedProfile(nextProfile)
 
     if (user?.role === 'user') {
@@ -314,9 +341,60 @@ function UserProfileForm({ initialProfile, user, onUpdateAuthUser }) {
 export function UserProfilePage() {
   const { user, updateUser } = useAuth()
   const { handleLinkClick } = usePageTransition()
-  const [defaultProfile] = useAsyncData(bookifyService.getUserProfile, null)
-  const [bookings] = useAsyncData(bookifyService.listBookingHistory, [])
+  const [defaultProfile, setDefaultProfile] = useState(null)
+  const [bookings, setBookings] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
+
+  const getUserProfile = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setDefaultProfile(db.userProfile)
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/user_profile.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setDefaultProfile(data)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const getBookingHistory = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setBookings(db.bookingHistory || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/booking_history.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setBookings(data)
+      return true
+    } catch {
+      setBookings([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await Promise.all([getUserProfile(), getBookingHistory()])
+    }
+
+    loadEverything()
+  }, [])
 
   const resolvedProfile = defaultProfile
     ? user?.role === 'user'
@@ -336,77 +414,73 @@ export function UserProfilePage() {
   } = paginateItems(bookings, currentPage)
 
   return (
-    <>
-      <Header />
-      <main id="top" className="booking-backdrop pb-12 pt-28 sm:pb-16 sm:pt-36">
-        <div className="page-shell">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm">
-            <a
-              href="/"
-              onClick={(event) => handleLinkClick(event, '/')}
-              className="text-neutral-500 hover:text-brand-700"
-            >
-              Account
-            </a>
-            <span aria-hidden="true" className="text-neutral-400">
-              /
-            </span>
-            <span className="font-medium text-brand-700">My profile</span>
-          </nav>
+    <main id="top" className="booking-backdrop pb-12 pt-28 sm:pb-16 sm:pt-36">
+      <div className="page-shell">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm">
+          <a
+            href="/"
+            onClick={(event) => handleLinkClick(event, '/')}
+            className="text-neutral-500 hover:text-brand-700"
+          >
+            Account
+          </a>
+          <span aria-hidden="true" className="text-neutral-400">
+            /
+          </span>
+          <span className="font-medium text-brand-700">My profile</span>
+        </nav>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
-            My profile
-          </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            Manage your personal information and keep your account up to date.
-          </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+          My profile
+        </h1>
+        <p className="mt-1 text-sm text-neutral-600">
+          Manage your personal information and keep your account up to date.
+        </p>
 
-          {resolvedProfile ? (
-            <UserProfileForm
-              key={`${resolvedProfile.username}-${resolvedProfile.email}`}
-              initialProfile={resolvedProfile}
-              user={user}
-              onUpdateAuthUser={updateUser}
-            />
-          ) : (
-            <div className="mt-8 h-80 animate-pulse rounded-2xl bg-white/80" />
-          )}
+        {resolvedProfile ? (
+          <UserProfileForm
+            key={`${resolvedProfile.username}-${resolvedProfile.email}`}
+            initialProfile={resolvedProfile}
+            user={user}
+            onUpdateAuthUser={updateUser}
+          />
+        ) : (
+          <div className="mt-8 h-80 animate-pulse rounded-2xl bg-white/80" />
+        )}
 
-          <section aria-label="Booking history" className="mt-12 sm:mt-14">
-            <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
-              Booking history
-            </h2>
-            <p className="mt-1 text-sm text-neutral-600">Review your previous appointments.</p>
+        <section aria-label="Booking history" className="mt-12 sm:mt-14">
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-950">
+            Booking history
+          </h2>
+          <p className="mt-1 text-sm text-neutral-600">Review your previous appointments.</p>
 
-            <motion.div
-              key={safePage}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="mt-6 grid gap-3.5"
-            >
-              {pageBookings.map((item) => (
-                <BookingHistoryCard
-                  key={item.id}
-                  item={item}
-                  onOpenProvider={handleLinkClick}
-                />
-              ))}
-            </motion.div>
-
-            <div className="mt-8">
-              <Pagination
-                currentPage={safePage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-                ariaLabel="Booking history pages"
-                align="start"
+          <motion.div
+            key={safePage}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="mt-6 grid gap-3.5"
+          >
+            {pageBookings.map((item) => (
+              <BookingHistoryCard
+                key={item.id}
+                item={item}
+                onOpenProvider={handleLinkClick}
               />
-            </div>
-          </section>
-        </div>
-      </main>
-      <Footer />
-    </>
+            ))}
+          </motion.div>
+
+          <div className="mt-8">
+            <Pagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              ariaLabel="Booking history pages"
+              align="start"
+            />
+          </div>
+        </section>
+      </div>
+    </main>
   )
 }

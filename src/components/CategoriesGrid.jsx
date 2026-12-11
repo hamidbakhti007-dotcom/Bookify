@@ -1,14 +1,44 @@
+import { useEffect, useState } from 'react'
 import { FaArrowRight } from 'react-icons/fa6'
 import { motion } from 'motion/react'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 import { usePageTransition } from './layout/pageTransitionContext'
 
 export function CategoriesGrid() {
-  const [categories] = useAsyncData(bookifyService.listCategories, [])
+  const [categories, setCategories] = useState([])
   const { handleLinkClick } = usePageTransition()
+
+  const getCategories = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setCategories(db.categories || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/categories.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setCategories(data)
+      return true
+    } catch {
+      setCategories([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await getCategories()
+    }
+
+    loadEverything()
+  }, [])
 
   return (
     <section id="categories" className="page-shell py-12 sm:py-16">

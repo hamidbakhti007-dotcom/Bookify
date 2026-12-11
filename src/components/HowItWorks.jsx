@@ -1,8 +1,7 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FaCalendarDays, FaCircleCheck, FaMagnifyingGlass, FaPhone } from 'react-icons/fa6'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 
@@ -66,12 +65,42 @@ function FlowStep({ step, index, total, progress, reducedMotion }) {
 
 export function HowItWorks() {
   const sectionRef = useRef(null)
-  const [steps] = useAsyncData(bookifyService.listBookingSteps, [])
+  const [steps, setSteps] = useState([])
   const reducedMotion = useReducedMotion() ?? false
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start 0.82', 'end 0.22'],
   })
+
+  const getBookingSteps = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setSteps(db.bookingSteps || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/booking_steps.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setSteps(data)
+      return true
+    } catch {
+      setSteps([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await getBookingSteps()
+    }
+
+    loadEverything()
+  }, [])
 
   return (
     <section ref={sectionRef} id="how-it-works" className="page-shell py-12 sm:py-16">

@@ -1,14 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FaPlus } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 
 export function FaqSection() {
   const [openQuestion, setOpenQuestion] = useState(null)
-  const [faqs] = useAsyncData(bookifyService.listFaqs, [])
+  const [faqs, setFaqs] = useState([])
+
+  const getFaqs = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setFaqs(db.faqs || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/faqs.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setFaqs(data)
+      return true
+    } catch {
+      setFaqs([])
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await getFaqs()
+    }
+
+    loadEverything()
+  }, [])
 
   return (
     <section id="faqs" className="page-shell py-12 sm:py-16">

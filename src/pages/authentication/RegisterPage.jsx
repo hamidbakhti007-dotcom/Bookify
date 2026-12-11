@@ -5,20 +5,18 @@ import {
   AuthSplitLayout,
   authInputClass,
   PasswordInput,
-} from '../components/auth/AuthSplitLayout'
-import { useAuth } from '../components/layout/authContext'
-import { usePageTransition } from '../components/layout/pageTransitionContext'
-import { useAsyncData } from '../hooks/useAsyncData'
-import { bookifyService } from '../services/bookifyService'
+} from '../../components/auth/AuthSplitLayout'
+import { useAuth } from '../../components/layout/authContext'
+import { usePageTransition } from '../../components/layout/pageTransitionContext'
+import { fetchMockDb } from '../../mockData'
 
 export function RegisterPage() {
   const { login } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
-  const [states] = useAsyncData(bookifyService.listStates, [])
-  const [categories] = useAsyncData(bookifyService.listCategories, [])
+  const [states, setStates] = useState([])
+  const [categories, setCategories] = useState([])
 
   const [step, setStep] = useState(1)
-
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -39,6 +37,56 @@ export function RegisterPage() {
   const fileInputRef = useRef(null)
   const resolvedState = stateName || states[0] || 'Algiers'
 
+  const getStates = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setStates((db.states || []).map((item) => (typeof item === 'string' ? item : item.name)))
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/states.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setStates(data.map((item) => (typeof item === 'string' ? item : item.name)))
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const getCategories = async () => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        setCategories(db.categories || [])
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/categories.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+      if (!response.ok) return false
+
+      setCategories(data)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  useEffect(() => {
+    const loadEverything = async () => {
+      await Promise.all([getStates(), getCategories()])
+    }
+
+    loadEverything()
+  }, [])
+
   useEffect(() => {
     return () => {
       if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl)
@@ -52,6 +100,39 @@ export function RegisterPage() {
     const nextUrl = URL.createObjectURL(file)
     if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl)
     setPhotoPreviewUrl(nextUrl)
+  }
+
+  const handleRegister = async (payload) => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        return {
+          username: payload.username,
+          email: payload.email,
+          avatar: payload.avatar,
+          role: payload.role,
+        }
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/register.php`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Could not complete registration.')
+        return null
+      }
+
+      return data
+    } catch {
+      setError('Unable to reach the registration server.')
+      return null
+    }
   }
 
   const handleStepOneSubmit = async (event) => {
@@ -69,18 +150,19 @@ export function RegisterPage() {
     }
 
     setSubmitting(true)
-    try {
-      const registered = await bookifyService.registerUser({
-        username: username.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        state: resolvedState,
-        role: 'user',
-      })
+    const registered = await handleRegister({
+      username: username.trim(),
+      email: email.trim(),
+      password,
+      phone: phone.trim(),
+      state: resolvedState,
+      role: 'user',
+    })
+    setSubmitting(false)
+
+    if (registered) {
       login(registered)
       navigateTo('/')
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -94,24 +176,25 @@ export function RegisterPage() {
 
     setError('')
     setSubmitting(true)
-    try {
-      const registered = await bookifyService.registerUser({
-        username: fullName.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        state: resolvedState,
-        businessName: businessName.trim(),
-        categoryId,
-        address: address.trim(),
-        mapsUrl: mapsUrl.trim(),
-        breakMinutes: Number(breakMinutes) || 10,
-        avatar: photoPreviewUrl ?? undefined,
-        role: 'provider',
-      })
+    const registered = await handleRegister({
+      username: fullName.trim(),
+      email: email.trim(),
+      password,
+      phone: phone.trim(),
+      state: resolvedState,
+      businessName: businessName.trim(),
+      categoryId,
+      address: address.trim(),
+      mapsUrl: mapsUrl.trim(),
+      breakMinutes: Number(breakMinutes) || 10,
+      avatar: photoPreviewUrl ?? undefined,
+      role: 'provider',
+    })
+    setSubmitting(false)
+
+    if (registered) {
       login(registered)
       navigateTo('/dashboard')
-    } finally {
-      setSubmitting(false)
     }
   }
 

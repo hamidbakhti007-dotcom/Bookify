@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   AuthSplitLayout,
   authInputClass,
   PasswordInput,
-} from '../components/auth/AuthSplitLayout'
-import { useAuth } from '../components/layout/authContext'
-import { usePageTransition } from '../components/layout/pageTransitionContext'
-import { bookifyService } from '../services/bookifyService'
+} from '../../components/auth/AuthSplitLayout'
+import { useAuth } from '../../components/layout/authContext'
+import { usePageTransition } from '../../components/layout/pageTransitionContext'
+import { fetchMockDb } from '../../mockData'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -15,9 +15,85 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
 
-  const handleSubmit = async (event) => {
+  const verifierSession = async () => {
+    if (!import.meta.env.VITE_SERVER_URL) return false
+
+    try {
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/auth.php`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        return false
+      }
+
+      login(data)
+      navigateTo(data.role === 'provider' ? '/dashboard' : '/')
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  useEffect(() => {
+    verifierSession()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleLogin = async (emailInput, passwordInput) => {
+    try {
+      if (!import.meta.env.VITE_SERVER_URL) {
+        const db = await fetchMockDb()
+        const normalizedEmail = emailInput.trim().toLowerCase()
+        const isProviderLogin =
+          normalizedEmail === db.providerProfile.email.toLowerCase() ||
+          normalizedEmail.includes('omar') ||
+          normalizedEmail.includes('provider') ||
+          normalizedEmail.includes('dental') ||
+          normalizedEmail.includes('barber')
+
+        const authUser = {
+          username: normalizedEmail.split('@')[0] || 'User',
+          email: normalizedEmail,
+          role: isProviderLogin ? 'provider' : 'user',
+        }
+        login(authUser)
+        setIsLoggingIn(false)
+        navigateTo(authUser.role === 'provider' ? '/dashboard' : '/')
+        return true
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/auth.php`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ email: emailInput, password: passwordInput }),
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Invalid email or password.')
+        setIsLoggingIn(false)
+        return false
+      }
+
+      login(data)
+      setIsLoggingIn(false)
+      navigateTo(data.role === 'provider' ? '/dashboard' : '/')
+      return true
+    } catch {
+      setError('Unable to connect to the server.')
+      setIsLoggingIn(false)
+      return false
+    }
+  }
+
+  const submitLogin = async (event) => {
     event.preventDefault()
 
     const trimmedEmail = email.trim().toLowerCase()
@@ -27,14 +103,8 @@ export function LoginPage() {
     }
 
     setError('')
-    setSubmitting(true)
-    try {
-      const authUser = await bookifyService.loginUser({ email: trimmedEmail, password })
-      login(authUser)
-      navigateTo(authUser.role === 'provider' ? '/dashboard' : '/')
-    } finally {
-      setSubmitting(false)
-    }
+    setIsLoggingIn(true)
+    await handleLogin(trimmedEmail, password)
   }
 
   return (
@@ -59,7 +129,7 @@ export function LoginPage() {
       </h1>
       <p className="mt-1.5 text-sm text-neutral-500">Sign in to your account to continue</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={submitLogin} className="mt-6 space-y-4">
         <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
           Email Address
           <input
@@ -87,7 +157,7 @@ export function LoginPage() {
 
         <motion.button
           type="submit"
-          disabled={submitting}
+          disabled={isLoggingIn}
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
           className="brand-gradient mt-2 w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
