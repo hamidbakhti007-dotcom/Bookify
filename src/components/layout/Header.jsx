@@ -21,8 +21,8 @@ export function Header() {
   const { user, logout } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
 
-  const signedInUser = user?.role === 'user' ? user : null
-  const userInitial = signedInUser?.username.trim().charAt(0).toUpperCase() || 'U'
+  const signedInUser = user?.role === 'client' ? user : null
+  const userInitial = signedInUser?.nom?.trim().charAt(0).toUpperCase() || 'U'
 
   useEffect(() => {
     if (location.pathname !== '/' || !location.hash) return
@@ -59,11 +59,11 @@ export function Header() {
     handleLinkClick(event, target)
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMenuOpen(false)
     setUserMenuOpen(false)
-    logout()
-    if (location.pathname === '/profile') {
+    const ok = await logout()
+    if (ok && location.pathname === '/profile') {
       navigateTo('/')
     }
   }
@@ -112,17 +112,9 @@ export function Header() {
                 onClick={() => setUserMenuOpen((open) => !open)}
                 className="grid size-10 place-items-center overflow-hidden rounded-full border border-brand-200 shadow-xs transition-transform hover:scale-105"
               >
-                {signedInUser.avatar ? (
-                  <img
-                    src={signedInUser.avatar}
-                    alt={signedInUser.username}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <span className="brand-gradient grid size-full place-items-center text-sm font-semibold text-white">
-                    {userInitial}
-                  </span>
-                )}
+                <span className="brand-gradient grid size-full place-items-center text-sm font-semibold text-white">
+                  {userInitial}
+                </span>
               </button>
 
               <AnimatePresence>
@@ -135,7 +127,7 @@ export function Header() {
                     className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-44 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-lg"
                   >
                     <p className="truncate border-b border-neutral-100 px-3 py-2 text-xs font-medium text-neutral-500">
-                      {signedInUser.username}
+                      {signedInUser.nom}
                     </p>
                     <a
                       href="/profile"
@@ -220,17 +212,9 @@ export function Header() {
                 {signedInUser ? (
                   <>
                     <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-brand-200">
-                      {signedInUser.avatar ? (
-                        <img
-                          src={signedInUser.avatar}
-                          alt={signedInUser.username}
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        <span className="brand-gradient grid size-full place-items-center text-xs font-semibold text-white">
-                          {userInitial}
-                        </span>
-                      )}
+                      <span className="brand-gradient grid size-full place-items-center text-xs font-semibold text-white">
+                        {userInitial}
+                      </span>
                     </div>
                     <a
                       href="/profile"

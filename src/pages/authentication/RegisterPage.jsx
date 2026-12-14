@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaRegUser } from 'react-icons/fa6'
 import { motion } from 'motion/react'
+import { toast } from 'react-toastify'
 import {
   AuthSplitLayout,
   authInputClass,
@@ -8,92 +9,79 @@ import {
 } from '../../components/auth/AuthSplitLayout'
 import { useAuth } from '../../components/layout/authContext'
 import { usePageTransition } from '../../components/layout/pageTransitionContext'
-import { fetchMockDb } from '../../mockData'
-
-function normalizeStates(items) {
-  return (items || []).map((item) => {
-    const name = typeof item === 'string' ? item : item.name
-    const available =
-      typeof item === 'string'
-        ? name.toLowerCase() === 'algiers'
-        : (item.available ?? name.toLowerCase() === 'algiers')
-    return { name, available }
-  })
-}
 
 export function RegisterPage() {
   const { login } = useAuth()
   const { handleLinkClick, navigateTo } = usePageTransition()
-  const [states, setStates] = useState([])
+  const [communes, setCommunes] = useState([])
   const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [hasErrors, setHasErrors] = useState(false)
 
   const [step, setStep] = useState(1)
-  const [username, setUsername] = useState('')
+  const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [phone, setPhone] = useState('')
-  const [role, setRole] = useState('user')
-  const [stateName, setStateName] = useState('')
+  const [motDePasse, setMotDePasse] = useState('')
+  const [telephone, setTelephone] = useState('')
+  const [role, setRole] = useState('client')
 
-  const [fullName, setFullName] = useState('')
-  const [businessName, setBusinessName] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [address, setAddress] = useState('')
-  const [mapsUrl, setMapsUrl] = useState('')
-  const [breakMinutes, setBreakMinutes] = useState('')
+  const [businessFullName, setBusinessFullName] = useState('')
+  const [nomCommercial, setNomCommercial] = useState('')
+  const [categorieId, setCategorieId] = useState('')
+  const [communeId, setCommuneId] = useState('')
+  const [adresse, setAdresse] = useState('')
+  const [lienMaps, setLienMaps] = useState('')
+  const [biographie, setBiographie] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   const fileInputRef = useRef(null)
-  const firstAvailableState = states.find((item) => item.available)?.name
-  const resolvedState = stateName || firstAvailableState || 'Algiers'
 
-  const getStates = async () => {
+  const getCommunes = async () => {
     try {
-      if (!import.meta.env.VITE_SERVER_URL) {
-        const db = await fetchMockDb()
-        setStates(normalizeStates(db.states))
-        return true
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/states.php`, {
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/communes.php`, {
         credentials: 'include',
       })
-      const data = await response.json()
-      if (!response.ok) return false
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        toast.error(data.error || 'Could not load communes.')
+        return false
+      }
 
-      setStates(normalizeStates(data))
+      setCommunes(data)
       return true
     } catch {
+      toast.error('Could not load communes.')
       return false
     }
   }
 
   const getCategories = async () => {
     try {
-      if (!import.meta.env.VITE_SERVER_URL) {
-        const db = await fetchMockDb()
-        setCategories(db.categories || [])
-        return true
-      }
-
       const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/categories.php`, {
         credentials: 'include',
       })
-      const data = await response.json()
-      if (!response.ok) return false
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        toast.error(data.error || 'Could not load categories.')
+        return false
+      }
 
       setCategories(data)
       return true
     } catch {
+      toast.error('Could not load categories.')
       return false
     }
   }
 
   useEffect(() => {
     const loadEverything = async () => {
-      await Promise.all([getStates(), getCategories()])
+      const results = await Promise.all([getCommunes(), getCategories()])
+      setHasErrors(results.includes(false))
+      setLoading(false)
     }
 
     loadEverything()
@@ -111,102 +99,172 @@ export function RegisterPage() {
 
     const nextUrl = URL.createObjectURL(file)
     if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl)
+    setPhotoFile(file)
     setPhotoPreviewUrl(nextUrl)
   }
 
-  const handleRegister = async (payload) => {
+  const registerAccount = async (payload) => {
     try {
-      if (!import.meta.env.VITE_SERVER_URL) {
-        return {
-          username: payload.username,
-          email: payload.email,
-          avatar: payload.avatar,
-          role: payload.role,
-        }
+      const response = await fetch(
+        `${import.meta.env.VITE_SERVER_URL}/auth.php?action=inscrire`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        },
+      )
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const message = data.error || 'Could not complete registration.'
+        toast.error(message)
+        setError(message)
+        return null
       }
 
-      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/register.php`, {
+      // Establish PHP session cookie after registration
+      const loginResponse = await fetch(`${import.meta.env.VITE_SERVER_URL}/auth.php`, {
         method: 'POST',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          email: payload.email,
+          mot_de_passe: payload.mot_de_passe,
+        }),
       })
-      const data = await response.json()
+      const sessionData = await loginResponse.json().catch(() => ({}))
 
-      if (!response.ok) {
-        setError(data.error || 'Could not complete registration.')
+      if (!loginResponse.ok) {
+        const message = sessionData.error || 'Account created, please log in.'
+        toast.error(message)
+        setError(message)
         return null
       }
 
-      return data
+      return sessionData
     } catch {
-      setError('Unable to reach the registration server.')
+      const message = 'Unable to reach the registration server.'
+      toast.error(message)
+      setError(message)
       return null
     }
+  }
+
+  const uploadProviderImage = async (file) => {
+    const formData = new FormData()
+    formData.append('image', file)
+
+    const response = await fetch(
+      `${import.meta.env.VITE_SERVER_URL}/profil.php?action=image`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      },
+    )
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      toast.error(data.error || 'Could not upload profile photo.')
+      return false
+    }
+    return true
   }
 
   const handleStepOneSubmit = async (event) => {
     event.preventDefault()
 
-    if (!username.trim() || !email.trim() || !email.includes('@') || !password.trim() || !phone.trim()) {
-      setError('Please complete all required account details.')
+    const cleanPhone = telephone.replace(/\s+/g, '')
+    if (!nom.trim() || !email.trim() || !email.includes('@') || motDePasse.length < 8 || !cleanPhone) {
+      const message = 'Please complete all fields (password at least 8 characters).'
+      toast.error(message)
+      setError(message)
       return
     }
 
     setError('')
-    if (role === 'provider') {
+    setSubmitting(true)
+    const sessionUser = await registerAccount({
+      nom: nom.trim(),
+      email: email.trim(),
+      telephone: cleanPhone,
+      mot_de_passe: motDePasse,
+      role,
+    })
+    setSubmitting(false)
+
+    if (!sessionUser) return
+
+    login(sessionUser)
+    if (role === 'prestataire') {
+      setBusinessFullName(nom.trim())
       setStep(2)
       return
     }
 
-    setSubmitting(true)
-    const registered = await handleRegister({
-      username: username.trim(),
-      email: email.trim(),
-      password,
-      phone: phone.trim(),
-      state: resolvedState,
-      role: 'user',
-    })
-    setSubmitting(false)
-
-    if (registered) {
-      login(registered)
-      navigateTo('/')
-    }
+    navigateTo('/')
   }
 
   const handleStepTwoSubmit = async (event) => {
     event.preventDefault()
 
-    if (!fullName.trim() || !businessName.trim() || !categoryId || !address.trim()) {
-      setError('Please fill in your name, business name, category, and address.')
+    if (
+      !businessFullName.trim() ||
+      !nomCommercial.trim() ||
+      !categorieId ||
+      !communeId ||
+      !adresse.trim()
+    ) {
+      const message = 'Please fill in your name, business name, category, commune, and address.'
+      toast.error(message)
+      setError(message)
       return
     }
 
     setError('')
     setSubmitting(true)
-    const registered = await handleRegister({
-      username: fullName.trim(),
-      email: email.trim(),
-      password,
-      phone: phone.trim(),
-      state: resolvedState,
-      businessName: businessName.trim(),
-      categoryId,
-      address: address.trim(),
-      mapsUrl: mapsUrl.trim(),
-      breakMinutes: Number(breakMinutes) || 10,
-      avatar: photoPreviewUrl ?? undefined,
-      role: 'provider',
-    })
-    setSubmitting(false)
+    try {
+      if (photoFile) {
+        await uploadProviderImage(photoFile)
+      }
 
-    if (registered) {
-      login(registered)
+      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/profil.php`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          nom: businessFullName.trim(),
+          email: email.trim(),
+          telephone: telephone.replace(/\s+/g, ''),
+          nom_commercial: nomCommercial.trim(),
+          categorie_id: Number(categorieId),
+          commune_id: Number(communeId),
+          adresse: adresse.trim(),
+          lien_maps: lienMaps.trim(),
+          biographie: biographie.trim(),
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const message = data.error || 'Could not save provider profile.'
+        toast.error(message)
+        setError(message)
+        return
+      }
+
       navigateTo('/dashboard')
+    } catch {
+      toast.error('Unable to save provider profile.')
+      setError('Unable to save provider profile.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -231,7 +289,13 @@ export function RegisterPage() {
           : 'Discover local professionals and find a service that fits your day.'
       }
     >
-      {!isStepTwo ? (
+      {loading ? (
+        <div className="h-96 animate-pulse rounded-xl bg-neutral-100" />
+      ) : hasErrors ? (
+        <div className="rounded-xl border border-error-200 bg-error-50 p-5 text-sm text-error-700">
+          Unable to load registration options right now. Please try again.
+        </div>
+      ) : !isStepTwo ? (
         <>
           <a
             href="/"
@@ -253,10 +317,10 @@ export function RegisterPage() {
               Username
               <input
                 type="text"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="e.g., amir_k"
-                autoComplete="username"
+                value={nom}
+                onChange={(event) => setNom(event.target.value)}
+                placeholder="e.g., Amine Mansouri"
+                autoComplete="name"
                 className={authInputClass}
               />
             </label>
@@ -275,9 +339,9 @@ export function RegisterPage() {
 
             <PasswordInput
               label="Password"
-              value={password}
-              onChange={setPassword}
-              placeholder="Create a password"
+              value={motDePasse}
+              onChange={setMotDePasse}
+              placeholder="Create a password (min 8 chars)"
               autoComplete="new-password"
             />
 
@@ -285,9 +349,9 @@ export function RegisterPage() {
               Phone Number
               <input
                 type="tel"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                placeholder="0550 00 00 00"
+                value={telephone}
+                onChange={(event) => setTelephone(event.target.value)}
+                placeholder="0550123456"
                 autoComplete="tel"
                 className={authInputClass}
               />
@@ -301,29 +365,15 @@ export function RegisterPage() {
                   onChange={(event) => setRole(event.target.value)}
                   className={authInputClass}
                 >
-                  <option value="user">User</option>
-                  <option value="provider">Provider</option>
+                  <option value="client">User</option>
+                  <option value="prestataire">Provider</option>
                 </select>
               </label>
 
-              <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
-                State
-                <select
-                  value={resolvedState}
-                  onChange={(event) => setStateName(event.target.value)}
-                  className={authInputClass}
-                >
-                  {states.map((wilaya) => (
-                    <option
-                      key={wilaya.name}
-                      value={wilaya.name}
-                      disabled={!wilaya.available}
-                    >
-                      {wilaya.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="block text-xs font-medium text-neutral-800 sm:text-sm">
+                <span>State</span>
+                <p className={`${authInputClass} bg-neutral-50 text-neutral-700`}>Algiers</p>
+              </div>
             </div>
 
             {error && (
@@ -339,7 +389,7 @@ export function RegisterPage() {
               whileTap={{ scale: 0.99 }}
               className="brand-gradient mt-2 w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
             >
-              {role === 'provider' ? 'Continue' : 'Create Account'}
+              {role === 'prestataire' ? 'Continue' : 'Create Account'}
             </motion.button>
           </form>
 
@@ -403,8 +453,8 @@ export function RegisterPage() {
                 Full Name
                 <input
                   type="text"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
+                  value={businessFullName}
+                  onChange={(event) => setBusinessFullName(event.target.value)}
                   placeholder="e.g., Omar Said"
                   className={authInputClass}
                 />
@@ -414,37 +464,55 @@ export function RegisterPage() {
                 Business Name
                 <input
                   type="text"
-                  value={businessName}
-                  onChange={(event) => setBusinessName(event.target.value)}
+                  value={nomCommercial}
+                  onChange={(event) => setNomCommercial(event.target.value)}
                   placeholder="e.g., BrightDental"
                   className={authInputClass}
                 />
               </label>
             </div>
 
-            <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
-              Service Category
-              <select
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-                className={authInputClass}
-              >
-                <option value="">Select a category</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
+                Service Category
+                <select
+                  value={categorieId}
+                  onChange={(event) => setCategorieId(event.target.value)}
+                  className={authInputClass}
+                >
+                  <option value="">Select a category</option>
+                  {categories.map((category) => (
+                    <option key={category.categorie_id} value={category.categorie_id}>
+                      {category.nom}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
+                Commune (Algiers)
+                <select
+                  value={communeId}
+                  onChange={(event) => setCommuneId(event.target.value)}
+                  className={authInputClass}
+                >
+                  <option value="">Select a commune</option>
+                  {communes.map((commune) => (
+                    <option key={commune.commune_id} value={commune.commune_id}>
+                      {commune.nom}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
             <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
               Business Address
               <input
                 type="text"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder={`Street address, neighborhood, ${resolvedState}`}
+                value={adresse}
+                onChange={(event) => setAdresse(event.target.value)}
+                placeholder="Street address, neighborhood, Algiers"
                 className={authInputClass}
               />
             </label>
@@ -453,21 +521,20 @@ export function RegisterPage() {
               Google Maps Link
               <input
                 type="url"
-                value={mapsUrl}
-                onChange={(event) => setMapsUrl(event.target.value)}
+                value={lienMaps}
+                onChange={(event) => setLienMaps(event.target.value)}
                 placeholder="https://maps.google.com/?q=..."
                 className={authInputClass}
               />
             </label>
 
             <label className="block text-xs font-medium text-neutral-800 sm:text-sm">
-              Break Time Between Services (Minutes)
-              <input
-                type="number"
-                min="0"
-                value={breakMinutes}
-                onChange={(event) => setBreakMinutes(event.target.value)}
-                placeholder="e.g., 10"
+              Bio
+              <textarea
+                rows={2}
+                value={biographie}
+                onChange={(event) => setBiographie(event.target.value)}
+                placeholder="Briefly introduce your practice and experience..."
                 className={authInputClass}
               />
             </label>

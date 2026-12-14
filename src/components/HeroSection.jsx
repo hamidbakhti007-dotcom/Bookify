@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { FaArrowRight } from 'react-icons/fa6'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { fetchMockDb } from '../mockData'
+import { STATIC_METRICS } from '../data/staticLandingData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 import { usePageTransition } from './layout/pageTransitionContext'
@@ -36,39 +36,8 @@ function MetricCounter({ metric }) {
 }
 
 export function HeroSection() {
-  const [metrics, setMetrics] = useState([])
   const reduceMotion = useReducedMotion()
   const { handleLinkClick } = usePageTransition()
-
-  const getMetrics = async () => {
-    try {
-      if (!import.meta.env.VITE_SERVER_URL) {
-        const db = await fetchMockDb()
-        setMetrics(db.metrics || [])
-        return true
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/metrics.php`, {
-        credentials: 'include',
-      })
-      const data = await response.json()
-      if (!response.ok) return false
-
-      setMetrics(data)
-      return true
-    } catch {
-      setMetrics([])
-      return false
-    }
-  }
-
-  useEffect(() => {
-    const loadEverything = async () => {
-      await getMetrics()
-    }
-
-    loadEverything()
-  }, [])
 
   return (
     <section id="top" className="hero-backdrop pb-16 pt-24 sm:pb-20 sm:pt-28">
@@ -107,7 +76,7 @@ export function HeroSection() {
           </Reveal>
 
           <div className="mt-10 grid max-w-lg grid-cols-4">
-            {metrics.map((metric, index) => (
+            {STATIC_METRICS.map((metric, index) => (
               <Reveal
                 key={metric.label}
                 delay={0.24 + index * 0.06}

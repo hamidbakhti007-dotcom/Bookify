@@ -1,43 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FaPlus } from 'react-icons/fa6'
 import { AnimatePresence, motion } from 'motion/react'
-import { fetchMockDb } from '../mockData'
+import { STATIC_FAQS } from '../data/staticLandingData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 
 export function FaqSection() {
   const [openQuestion, setOpenQuestion] = useState(null)
-  const [faqs, setFaqs] = useState([])
-
-  const getFaqs = async () => {
-    try {
-      if (!import.meta.env.VITE_SERVER_URL) {
-        const db = await fetchMockDb()
-        setFaqs(db.faqs || [])
-        return true
-      }
-
-      const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/faqs.php`, {
-        credentials: 'include',
-      })
-      const data = await response.json()
-      if (!response.ok) return false
-
-      setFaqs(data)
-      return true
-    } catch {
-      setFaqs([])
-      return false
-    }
-  }
-
-  useEffect(() => {
-    const loadEverything = async () => {
-      await getFaqs()
-    }
-
-    loadEverything()
-  }, [])
 
   return (
     <section id="faqs" className="page-shell py-12 sm:py-16">
@@ -49,7 +18,7 @@ export function FaqSection() {
       </Reveal>
 
       <div className="mx-auto max-w-3xl space-y-3">
-        {faqs.map((faq, index) => {
+        {STATIC_FAQS.map((faq, index) => {
           const isOpen = openQuestion === index
           const answerId = `faq-answer-${index}`
           return (
