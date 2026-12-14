@@ -9,17 +9,20 @@ const HASH_REVEAL_DELAY_MS = 380
 
 function parseTarget(to, currentPathname) {
   if (to.startsWith('#')) {
-    return { pathname: currentPathname, hash: to }
+    return { pathname: currentPathname, search: '', hash: to }
   }
 
   const hashIndex = to.indexOf('#')
-  if (hashIndex === -1) {
-    return { pathname: to || '/', hash: '' }
-  }
+  const beforeHash = hashIndex === -1 ? to : to.slice(0, hashIndex)
+  const hash = hashIndex === -1 ? '' : to.slice(hashIndex)
+  const searchIndex = beforeHash.indexOf('?')
+  const pathname = (searchIndex === -1 ? beforeHash : beforeHash.slice(0, searchIndex)) || '/'
+  const search = searchIndex === -1 ? '' : beforeHash.slice(searchIndex)
 
   return {
-    pathname: to.slice(0, hashIndex) || '/',
-    hash: to.slice(hashIndex),
+    pathname,
+    search,
+    hash,
   }
 }
 
@@ -51,14 +54,19 @@ export function PageTransitionProvider({ children }) {
 
   const navigateTo = useCallback(
     (to) => {
-      const { pathname: targetPath, hash: targetHash } = parseTarget(to, location.pathname)
+      const { pathname: targetPath, search: targetSearch, hash: targetHash } = parseTarget(
+        to,
+        location.pathname,
+      )
       const isCrossPage = targetPath !== location.pathname
+      const routeChanged =
+        isCrossPage || targetSearch !== location.search || targetHash !== location.hash
 
       clearTimers()
 
       if (reduceMotion) {
-        if (isCrossPage || targetHash !== location.hash) {
-          navigate({ pathname: targetPath, hash: targetHash })
+        if (routeChanged) {
+          navigate({ pathname: targetPath, search: targetSearch, hash: targetHash })
         }
         window.requestAnimationFrame(() => scrollToTarget(targetHash))
         return
@@ -67,8 +75,8 @@ export function PageTransitionProvider({ children }) {
       setIsTransitioning(true)
 
       const coverTimer = window.setTimeout(() => {
-        if (isCrossPage || targetHash !== location.hash) {
-          navigate({ pathname: targetPath, hash: targetHash })
+        if (routeChanged) {
+          navigate({ pathname: targetPath, search: targetSearch, hash: targetHash })
         }
         window.requestAnimationFrame(() => scrollToTarget(targetHash))
       }, COVER_DELAY_MS)
@@ -80,7 +88,7 @@ export function PageTransitionProvider({ children }) {
 
       timersRef.current = [coverTimer, revealTimer]
     },
-    [clearTimers, location.hash, location.pathname, navigate, reduceMotion],
+    [clearTimers, location.hash, location.pathname, location.search, navigate, reduceMotion],
   )
 
   const handleLinkClick = useCallback(

@@ -200,7 +200,7 @@ export function ProviderProfilePage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="grid gap-4 sm:max-w-2xl"
+            className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
           >
             {pageServices.map((service) => (
               <ServiceCard

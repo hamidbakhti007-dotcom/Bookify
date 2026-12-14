@@ -5,6 +5,7 @@ import { fetchMockDb } from '../mockData'
 import { FadeText } from './FadeText'
 import { Reveal } from './Reveal'
 import { ReviewsSlider } from './ReviewsSlider'
+import { usePageTransition } from './layout/pageTransitionContext'
 
 const categoryIcons = {
   barber: FaScissors,
@@ -19,6 +20,7 @@ export function SearchAndReviewsSection() {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [categories, setCategories] = useState([])
   const [reviews, setReviews] = useState([])
+  const { navigateTo } = usePageTransition()
 
   const getCategories = async () => {
     try {
@@ -76,13 +78,37 @@ export function SearchAndReviewsSection() {
     .map((id) => categories.find((category) => category.id === id))
     .filter(Boolean)
 
-  function chooseCategory(name) {
-    setSearch(name)
+  const query = search.trim().toLowerCase()
+  const matchingCategories = query
+    ? searchCategories.filter(
+        (category) =>
+          category.name.toLowerCase().includes(query) ||
+          category.id.toLowerCase().includes(query) ||
+          (category.id === 'teacher' && 'teacher / private tutor'.includes(query)),
+      )
+    : searchCategories
+  const visibleCategories = matchingCategories.length > 0 ? matchingCategories : searchCategories
+
+  function chooseCategory(category) {
+    setSearch(category.name)
     setDropdownOpen(false)
+    navigateTo(`/discover?category=${encodeURIComponent(category.id)}`)
   }
 
   function handleSearch(event) {
     event.preventDefault()
+    if (query) {
+      const matched =
+        searchCategories.find(
+          (category) =>
+            category.id.toLowerCase() === query || category.name.toLowerCase() === query,
+        ) ||
+        matchingCategories[0]
+      if (matched) {
+        chooseCategory(matched)
+        return
+      }
+    }
     setDropdownOpen(true)
   }
 
@@ -150,7 +176,7 @@ export function SearchAndReviewsSection() {
                     transition={{ duration: 0.18, ease: 'easeOut' }}
                     className="search-dropdown absolute left-0 right-0 top-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-xl border border-neutral-200 bg-white p-2"
                   >
-                    {searchCategories.map((category) => {
+                    {visibleCategories.map((category) => {
                       const Icon = categoryIcons[category.id]
                       return (
                         <motion.button
@@ -161,7 +187,7 @@ export function SearchAndReviewsSection() {
                           whileHover={{ backgroundColor: 'var(--color-brand-50)' }}
                           className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-neutral-800"
                           onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => chooseCategory(category.name)}
+                          onClick={() => chooseCategory(category)}
                         >
                           <Icon aria-hidden="true" className="text-brand-600" />
                           {category.name === 'Teacher' ? 'Teacher / Private Tutor' : category.name}

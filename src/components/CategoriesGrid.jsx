@@ -66,8 +66,10 @@ export function CategoriesGrid() {
         {categories.map((category, index) => (
           <Reveal key={category.id} delay={index * 0.08}>
             <motion.a
-              href="/discover"
-              onClick={(event) => handleLinkClick(event, '/discover')}
+              href={`/discover?category=${encodeURIComponent(category.id)}`}
+              onClick={(event) =>
+                handleLinkClick(event, `/discover?category=${encodeURIComponent(category.id)}`)
+              }
               whileHover={{ y: -5 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
               className="group block"

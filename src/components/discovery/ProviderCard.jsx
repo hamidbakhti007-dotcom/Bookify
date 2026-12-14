@@ -20,7 +20,7 @@ export function ProviderCard({ provider }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
-      className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-5 md:flex-col md:items-stretch 2xl:flex-row 2xl:items-center"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <img
@@ -56,8 +56,8 @@ export function ProviderCard({ provider }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-100 px-3 py-1.5 text-xs font-medium text-brand-800">
+      <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end md:flex-row md:items-center 2xl:flex-col 2xl:items-end">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-200 bg-brand-100 px-3 py-1.5 text-xs font-medium text-brand-800">
           <CategoryIcon aria-hidden="true" className="size-3" />
           {categoryLabels[provider.categoryId]}
         </span>
@@ -65,7 +65,7 @@ export function ProviderCard({ provider }) {
           href={profilePath}
           aria-label={`See profile for ${provider.name}`}
           onClick={(event) => handleLinkClick(event, profilePath)}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-800 hover:bg-brand-100 focus-visible:outline"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-800 hover:bg-brand-100 focus-visible:outline"
         >
           See Profile
           <FaArrowRight aria-hidden="true" className="size-3" />

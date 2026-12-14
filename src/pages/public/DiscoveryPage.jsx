@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
+import { useSearchParams } from 'react-router-dom'
 import { CategoryTag } from '../../components/discovery/CategoryTag'
 import { Pagination } from '../../components/discovery/Pagination'
 import { paginateItems } from '../../components/discovery/paginationUtils'
@@ -14,7 +15,12 @@ const filters = [
 ]
 
 export function DiscoveryPage() {
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawCategoryParam = searchParams.get('category')?.toLowerCase()
+  const initialCategory = filters.some((filter) => filter.id === rawCategoryParam)
+    ? rawCategoryParam
+    : 'all'
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory)
   const [currentPage, setCurrentPage] = useState(1)
   const [professionals, setProfessionals] = useState([])
 
@@ -59,8 +65,14 @@ export function DiscoveryPage() {
   } = paginateItems(filteredProfessionals, currentPage)
 
   const selectCategory = (category) => {
-    setSelectedCategory((selected) => (selected === category ? null : category))
+    const nextCategory = selectedCategory === category ? null : category
+    setSelectedCategory(nextCategory)
     setCurrentPage(1)
+    if (nextCategory && nextCategory !== 'all') {
+      setSearchParams({ category: nextCategory }, { replace: true })
+    } else {
+      setSearchParams({}, { replace: true })
+    }
   }
 
   return (
@@ -94,7 +106,7 @@ export function DiscoveryPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="grid gap-4 sm:max-w-2xl"
+              className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
             >
               {pageProfessionals.map((professional) => (
                 <ProviderCard key={professional.id} provider={professional} />
